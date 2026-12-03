@@ -1,3 +1,4 @@
+import { useAgpTranslation } from '../../i18n/AgpI18n.jsx';
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Check, Truck, ShieldCheck } from 'lucide-react';
@@ -17,6 +18,7 @@ import { agpFormatKg, agpFormatMoney } from '../../utils/agpFormatters.js';
 const AGP_BUYER_ORDER_TABS = ['all', 'pending', 'confirmed', 'inTransit', 'delivered', 'completed'];
 
 export function AgpBuyerOrdersPage() {
+  const { t } = useAgpTranslation();
   const navigate = useNavigate();
   const { user, isDemoSession, logout, dataSource, setDataSource } = useAgpAuth();
 
@@ -64,7 +66,7 @@ export function AgpBuyerOrdersPage() {
 
   function getBuyerActions(order) {
     const actions = [];
-    if (order.status === 'pending') actions.push('cancel');
+    if (order.status === 'pending' || (!isDemoSession && order.status === 'confirmed' && order.jobs?.every((job) => ['available', 'accepted'].includes(job.status)))) actions.push('cancel');
     if (order.status === 'delivered') actions.push('complete');
     return actions;
   }
@@ -74,8 +76,8 @@ export function AgpBuyerOrdersPage() {
   return (
     <AgpAppShell
       user={user}
-      pageTitle="My Bulk Orders"
-      pageSubtitle="Track delivery legs, confirm receipt and submit verified ratings"
+      pageTitle={t("My Bulk Orders")}
+      pageSubtitle={t("Track delivery legs, confirm receipt and submit verified ratings")}
       dataSource={dataSource}
       onLogout={logout}
       headerAction={
@@ -83,7 +85,7 @@ export function AgpBuyerOrdersPage() {
           to="/app/marketplace"
           className="min-h-[44px] px-4 rounded-md bg-accent text-on-accent font-label text-label-lg hover:bg-accent-container inline-flex items-center"
         >
-          New Bulk Order
+          {t("New Bulk Order")}
         </Link>
       }
     >
@@ -93,12 +95,12 @@ export function AgpBuyerOrdersPage() {
           <header className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 className="font-title text-title-lg text-on-surface">
-                Active Bulk Order Timeline •{' '}
+                {t("Active Bulk Order Timeline •")}{' '}
                 <span className="font-mono text-mono-sm">{featuredOrder.id}</span>
               </h2>
               <p className="font-body text-body-md text-on-surface-muted agp-tabular">
                 {agpFormatKg(featuredOrder.quantityKg)} {featuredOrder.cropName} •{' '}
-                {agpFormatMoney(featuredOrder.totalPaise)} • Dest:{' '}
+                {agpFormatMoney(featuredOrder.totalPaise)}{" " + t("• Dest:")}{' '}
                 {featuredOrder.destination?.district}
               </p>
             </div>
@@ -166,7 +168,7 @@ export function AgpBuyerOrdersPage() {
                 : 'bg-surface-card border border-outline text-on-surface hover:bg-surface-subtle'
             }`}
           >
-            {tab === 'inTransit' ? 'In Transit' : tab}
+            {tab === 'inTransit' ? t("In Transit") : tab}
           </button>
         ))}
       </div>
@@ -181,8 +183,8 @@ export function AgpBuyerOrdersPage() {
         status={status === 'success' && orders.length === 0 ? 'empty' : status}
         error={error}
         onRetry={loadOrders}
-        emptyTitle="No bulk orders found"
-        emptyDescription="Browse verified farmer listings in the Marketplace to place a B2B/B2G bulk order."
+        emptyTitle={t("No bulk orders found")}
+        emptyDescription={t("Browse verified farmer listings in the Marketplace to place a B2B/B2G bulk order.")}
       >
         <div className="flex flex-col gap-4">
           {orders.map((order) => (

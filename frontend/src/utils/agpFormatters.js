@@ -4,6 +4,16 @@
  * role labels/home paths and local crop asset mapping.
  */
 
+function agpLocale() {
+  let language = globalThis.document?.documentElement.lang;
+  try {
+    language = globalThis.localStorage?.getItem('agp_language') || language;
+  } catch {
+    // Use the document language when storage is unavailable.
+  }
+  return language === 'hi' ? 'hi-IN' : language === 'mr' ? 'mr-IN' : 'en-IN';
+}
+
 export const AGP_ROLE_META = {
   farmer: {
     label: 'Farmer',
@@ -58,7 +68,7 @@ export function agpFormatMoney(paise, { decimals } = {}) {
   const hasFraction = Math.abs(numeric % 100) !== 0;
   const fractionDigits = decimals === true ? 2 : decimals === false ? 0 : hasFraction ? 2 : 0;
 
-  return `₹${rupees.toLocaleString('en-IN', {
+  return `₹${rupees.toLocaleString(agpLocale(), {
     minimumFractionDigits: fractionDigits,
     maximumFractionDigits: fractionDigits,
   })}`;
@@ -72,7 +82,7 @@ export function agpFormatKg(kg) {
   if (!Number.isFinite(numeric)) {
     return '0 kg';
   }
-  return `${Math.round(numeric).toLocaleString('en-IN')} kg`;
+  return Math.round(numeric).toLocaleString(agpLocale(), { style: 'unit', unit: 'kilogram' });
 }
 
 /**
@@ -86,7 +96,7 @@ export function agpFormatDate(isoValue) {
   if (Number.isNaN(date.getTime())) {
     return '—';
   }
-  return date.toLocaleDateString('en-IN', {
+  return date.toLocaleDateString(agpLocale(), {
     timeZone: 'Asia/Kolkata',
     day: '2-digit',
     month: 'short',
@@ -105,7 +115,7 @@ export function agpFormatDateTime(isoValue) {
   if (Number.isNaN(date.getTime())) {
     return '—';
   }
-  const formatted = date.toLocaleString('en-IN', {
+  const formatted = date.toLocaleString(agpLocale(), {
     timeZone: 'Asia/Kolkata',
     day: '2-digit',
     month: 'short',
@@ -158,6 +168,11 @@ export function agpMinutesToEta(minutes) {
   }
   const hrs = Math.floor(numeric / 60);
   const mins = Math.round(numeric % 60);
+  const locale = agpLocale();
+  if (locale !== 'en-IN') {
+    const unit = (value, name) => value.toLocaleString(locale, {style:'unit', unit:name});
+    return [hrs && unit(hrs, 'hour'), mins && unit(mins, 'minute')].filter(Boolean).join(' ');
+  }
   if (hrs === 0) {
     return `${mins}m`;
   }

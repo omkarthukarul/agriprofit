@@ -24,11 +24,14 @@ test('five roles, stock reservation, samples, direct and hub delivery, ratings a
   }
   t.after(async()=>{await stop();await rm(folder,{recursive:true,force:true});});
   await start();
-  async function req(path,token,body,status=200,method=body?'POST':'GET'){
+  async function request(path,token,body,method=body?'POST':'GET'){
     const res=await fetch(url+path,{method,headers:{...(token?{Authorization:'Bearer '+token}:{}),...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined});
-    const json=await res.json();
-    assert.equal(res.status,status,path+' '+JSON.stringify(json));
-    return json.data;
+    return {status:res.status,json:await res.json()};
+  }
+  async function req(path,token,body,status=200,method=body?'POST':'GET'){
+    const response=await request(path,token,body,method);
+    assert.equal(response.status,status,path+' '+JSON.stringify(response.json));
+    return response.json.data;
   }
   const users={};
   for(const role of ['farmer','wholesaler','deliveryPartner','hubManager','government']){
@@ -39,9 +42,11 @@ test('five roles, stock reservation, samples, direct and hub delivery, ratings a
   const {farmer,wholesaler,deliveryPartner,hubManager,government}=users;
   await req('/auth/register',null,{role:'government'},403);
   await req('/analytics/government',wholesaler,undefined,403);
-  const updated=await req('/profiles/me',farmer,{role:'government',profile:{farmName:'Updated Demo Farm'}},200,'PATCH');
+  const updated=await req('/profiles/me',farmer,{role:'government',profile:{farmName:'Updated Demo Farm',crops:['Okra','Tomato'],farmAreaHectares:3.5}},200,'PATCH');
   assert.equal(updated.role,'farmer');
   assert.equal(updated.profile.farmName,'Updated Demo Farm');
+  assert.deepEqual(updated.profile.crops,['Okra','Tomato']);
+  assert.equal(updated.profile.farmAreaHectares,3.5);
   assert.equal((await req('/profiles/wholesaler',farmer)).profile.receivingAddress,undefined);
   assert.ok((await req('/mandi-prices',farmer)).every(o=>o.isSimulated&&o.source==='demo'));
   const compare=await req('/optimizer/profit',farmer,{listingId:'onion',quantityKg:1000});
@@ -49,19 +54,26 @@ test('five roles, stock reservation, samples, direct and hub delivery, ratings a
   assert.equal(compare.options[0].netPaise,2550000);
   assert.equal(compare.options.find(o=>o.id==='local').netPaise,2350000);
   assert.equal((await req('/optimizer/profit',farmer,{listingId:'onion',quantityKg:10000})).recommendedOptionId,null);
-  const listing=await req('/listings',farmer,{cropName:'Okra',category:'Vegetables',batchCode:'QA-101',qualityGrade:'A',availableKg:1000,pricePerKgPaise:3000,district:'Nashik',state:'Maharashtra'},201);
+  const listing=await req('/listings',farmer,{cropName:'Okra',category:'Vegetables',batchCode:'QA-101',qualityGrade:'A',availableKg:1000,pricePerKgPaise:3000,district:'Nashik',state:'Maharashtra',imageUrl:'https://example.com/okra.jpg'},201);
+  assert.equal(listing.imageUrl,'https://example.com/okra.jpg');
+  assert.deepEqual((await req('/listings?search=QA-101&category=vegetables&district=nashik&minQuantityKg=950',wholesaler)).map(({id})=>id),[listing.id]);
+  assert.ok((await req('/listings/districts',wholesaler)).includes('Nashik'));
   const sample=await req('/samples',wholesaler,{listingId:listing.id},201);
   for(const [status,token] of [['accepted',farmer],['sent',farmer],['approved',wholesaler]]) await req('/samples/'+sample.id+'/status',token,{status});
   assert.equal((await req('/orders',wholesaler)).length,0);
-  const order=await req('/orders',wholesaler,{listingId:listing.id,quantityKg:700,sampleId:sample.id},201);
+  const order=await req('/orders',wholesaler,{listingId:listing.id,quantityKg:700,sampleId:sample.id,destination:{label:'Private receiving dock',district:'Pune',state:'Maharashtra'}},201);
   await req('/orders',government,{listingId:listing.id,quantityKg:500},409);
   assert.equal((await req('/listings/'+listing.id,farmer)).availableKg,300);
   await req('/orders/'+order.id,government,undefined,403);
   await req('/orders/'+order.id+'/complete',wholesaler,{},409);
   const confirm=await req('/orders/'+order.id+'/confirm',farmer,{routeId:'direct'});
+  const unassigned=await req('/delivery-jobs',deliveryPartner);
+  assert.ok(unassigned.some(({id})=>id===confirm.jobs[0].id));
+  assert.ok(!JSON.stringify(unassigned).includes('Private receiving dock'));
   async function deliver(job){
     const path='/delivery-jobs/'+job.id;
-    await req(path+'/accept',deliveryPartner,{});
+    const accepted=await req(path+'/accept',deliveryPartner,{});
+    if(job.id===confirm.jobs[0].id) assert.equal(accepted.destination.label,'Private receiving dock');
     await req(path+'/accept',deliveryPartner,{},409);
     await req(path+'/status',deliveryPartner,{status:'delivered'},409);
     await req(path+'/status',deliveryPartner,{status:'pickedUp'});
@@ -80,7 +92,14 @@ test('five roles, stock reservation, samples, direct and hub delivery, ratings a
   await deliver(hubConfirmed.jobs[0]);
   await req('/orders/'+hubOrder.id+'/complete',government,{},409);
   await req('/hub/receive',hubManager,{orderId:hubOrder.id,quantityKg:999,qualityStatus:'accepted'},400);
-  await req('/hub/receive',hubManager,{orderId:hubOrder.id,quantityKg:1000,qualityStatus:'accepted'});
+  const held=await req('/hub/receive',hubManager,{orderId:hubOrder.id,quantityKg:990,qualityStatus:'rejected',inspectionNote:'Short shipment'});
+  assert.equal(held.status,'blocked');
+  assert.equal((await req('/orders/'+hubOrder.id,government)).hubInspection.receivedKg,990);
+  await req('/hub/dispatch',hubManager,{orderId:hubOrder.id},409);
+  await req('/hub/reinspect',hubManager,{orderId:hubOrder.id,quantityKg:990,inspectionNote:'Still short'},400);
+  const released=await req('/hub/reinspect',hubManager,{orderId:hubOrder.id,quantityKg:1000,inspectionNote:'Remaining stock delivered and checked'});
+  assert.equal(released.status,'received');
+  assert.equal(released.inspectionHistory.length,1);
   const dispatched=await req('/hub/dispatch',hubManager,{orderId:hubOrder.id});
   await req('/hub/dispatch',hubManager,{orderId:hubOrder.id},409);
   await deliver(dispatched.job);
@@ -89,6 +108,22 @@ test('five roles, stock reservation, samples, direct and hub delivery, ratings a
   await req('/orders/'+cancelled.id+'/cancel',wholesaler,{});
   await req('/orders/'+cancelled.id+'/cancel',wholesaler,{},409);
   assert.equal((await req('/listings/'+listing.id,farmer)).availableKg,300);
+  const reservationResults=await Promise.all([
+    request('/orders',wholesaler,{listingId:listing.id,quantityKg:200}),
+    request('/orders',government,{listingId:listing.id,quantityKg:200}),
+  ]);
+  assert.deepEqual(reservationResults.map(({status})=>status).sort(),[201,409]);
+  const reservation=reservationResults.find(({status})=>status===201).json.data;
+  const confirmedReservation=await req('/orders/'+reservation.id+'/confirm',farmer,{routeId:'direct'});
+  const secondPartner=await req('/auth/register',null,{role:'deliveryPartner',email:'driver2@example.invalid',password:'SecondDriver2026!',displayName:'Second QA Driver',district:'Pune',state:'Maharashtra'},201);
+  await req('/profiles/me',secondPartner.token,{profile:{capacityKg:1000}},200,'PATCH');
+  const claimPath='/delivery-jobs/'+confirmedReservation.jobs[0].id+'/accept';
+  const claims=await Promise.all([request(claimPath,deliveryPartner,{}),request(claimPath,secondPartner.token,{})]);
+  assert.deepEqual(claims.map(({status})=>status).sort(),[200,409]);
+  await req('/orders/'+reservation.id+'/cancel',reservation.buyerId==='government'?government:wholesaler,{});
+  assert.equal((await req('/listings/'+listing.id,farmer)).availableKg,300);
+  await req('/auth/logout',secondPartner.token,{});
+  await req('/auth/me',secondPartner.token,undefined,401);
   await req('/requirements',government,{cropName:'Millet',quantityKg:1200,district:'Pune',deadline:'2099-12-31'},201);
   await stop();await start();
   assert.equal((await req('/orders/'+hubOrder.id,government)).status,'completed');

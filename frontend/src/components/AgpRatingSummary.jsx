@@ -1,3 +1,4 @@
+import { useAgpTranslation } from '../i18n/AgpI18n.jsx';
 import { Star } from 'lucide-react';
 
 /**
@@ -10,6 +11,7 @@ export function AgpRatingSummary({
   completedCount = 0,
   compact = false,
 }) {
+  const { t } = useAgpTranslation();
   const hasRatings = typeof ratingAverage === 'number' && ratingCount > 0;
 
   return (
@@ -25,14 +27,14 @@ export function AgpRatingSummary({
             <span className="text-on-surface-muted font-body">({ratingCount})</span>
           </span>
         ) : (
-          <span className="text-on-surface-muted font-body">Not yet rated</span>
+          <span className="text-on-surface-muted font-body">{t("Not yet rated")}</span>
         )}
       </span>
       {!compact ? (
         <>
           <span aria-hidden="true">•</span>
           <span>
-            {completedCount} verified {completedCount === 1 ? 'deal' : 'deals'}
+            {completedCount}{" " + t("verified") + " "}{completedCount === 1 ? t("deal") : t("deals")}
           </span>
         </>
       ) : null}

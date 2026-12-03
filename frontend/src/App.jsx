@@ -1,3 +1,4 @@
+import { useAgpTranslation } from './i18n/AgpI18n.jsx';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AgpAuthProvider } from './context/AgpAuthContext.jsx';
 import { useAgpAuth } from './hooks/useAgpAuth.js';
@@ -32,12 +33,13 @@ import { AgpMyProfilePage } from './pages/shared/AgpMyProfilePage.jsx';
 import { AgpPublicProfilePage } from './pages/shared/AgpPublicProfilePage.jsx';
 
 function AgpCheckingScreen() {
+  const { t } = useAgpTranslation();
   return (
     <div className="min-h-screen bg-surface flex items-center justify-center p-6">
       <div className="bg-surface-card border border-outline rounded-lg px-6 py-5 shadow-card text-center">
         <p className="font-headline text-title-lg text-primary">AgriProfit</p>
         <p className="font-body text-body-md text-on-surface-muted mt-1">
-          Verifying session...
+          {t("Verifying session...")}
         </p>
       </div>
     </div>

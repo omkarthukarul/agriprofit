@@ -1,3 +1,4 @@
+import { useAgpTranslation } from '../i18n/AgpI18n.jsx';
 import { useState } from 'react';
 import { AgpModal } from './AgpModal.jsx';
 
@@ -18,6 +19,7 @@ const AGP_GRADE_OPTIONS = ['A', 'B', 'C'];
  * TL's live Zod schema (`agpListingCreateSchema`).
  */
 export function AgpCreateListingModal({ isOpen, user, onClose, onCreate }) {
+  const { t } = useAgpTranslation();
   const [cropName, setCropName] = useState('');
   const [category, setCategory] = useState('vegetables');
   const [batchCode, setBatchCode] = useState(`LOT-${Math.floor(420 + Math.random() * 500)}`);
@@ -79,8 +81,8 @@ export function AgpCreateListingModal({ isOpen, user, onClose, onCreate }) {
     <AgpModal
       isOpen={isOpen}
       onClose={onClose}
-      title="Create Crop Listing"
-      subtitle="Publish a verified B2B/B2G bulk produce lot (integer kg, INR/kg)."
+      title={t("Create Crop Listing")}
+      subtitle={t("Publish a verified B2B/B2G bulk produce lot (integer kg, INR/kg).")}
     >
       <form onSubmit={handleSubmit} className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         {error ? (
@@ -90,7 +92,7 @@ export function AgpCreateListingModal({ isOpen, user, onClose, onCreate }) {
         ) : null}
 
         <label className="flex flex-col gap-1.5">
-          <span className="font-label text-label-md text-on-surface">Crop Name *</span>
+          <span className="font-label text-label-md text-on-surface">{t("Crop Name *")}</span>
           <input
             type="text"
             required
@@ -98,7 +100,7 @@ export function AgpCreateListingModal({ isOpen, user, onClose, onCreate }) {
             maxLength={60}
             value={cropName}
             onChange={(e) => setCropName(e.target.value)}
-            placeholder="e.g. Nashik Red Onion"
+            placeholder={t("e.g. Nashik Red Onion")}
             className="min-h-[44px] rounded-md border border-outline px-3 py-2 text-body-md focus:border-primary focus:ring-2 focus:ring-primary/20"
           />
           {fieldErrors.cropName ? (
@@ -107,7 +109,7 @@ export function AgpCreateListingModal({ isOpen, user, onClose, onCreate }) {
         </label>
 
         <label className="flex flex-col gap-1.5">
-          <span className="font-label text-label-md text-on-surface">Category *</span>
+          <span className="font-label text-label-md text-on-surface">{t("Category *")}</span>
           <select
             value={category}
             onChange={(e) => setCategory(e.target.value)}
@@ -122,7 +124,7 @@ export function AgpCreateListingModal({ isOpen, user, onClose, onCreate }) {
         </label>
 
         <label className="flex flex-col gap-1.5">
-          <span className="font-label text-label-md text-on-surface">Batch Code *</span>
+          <span className="font-label text-label-md text-on-surface">{t("Batch Code *")}</span>
           <input
             type="text"
             required
@@ -140,7 +142,7 @@ export function AgpCreateListingModal({ isOpen, user, onClose, onCreate }) {
         </label>
 
         <label className="flex flex-col gap-1.5">
-          <span className="font-label text-label-md text-on-surface">Quality Grade *</span>
+          <span className="font-label text-label-md text-on-surface">{t("Quality Grade *")}</span>
           <select
             value={qualityGrade}
             onChange={(e) => setQualityGrade(e.target.value)}
@@ -148,14 +150,14 @@ export function AgpCreateListingModal({ isOpen, user, onClose, onCreate }) {
           >
             {AGP_GRADE_OPTIONS.map((grade) => (
               <option key={grade} value={grade}>
-                Grade {grade}
+                {t("Grade") + " "}{grade}
               </option>
             ))}
           </select>
         </label>
 
         <label className="flex flex-col gap-1.5">
-          <span className="font-label text-label-md text-on-surface">Available Quantity (kg) *</span>
+          <span className="font-label text-label-md text-on-surface">{t("Available Quantity (kg) *")}</span>
           <input
             type="number"
             required
@@ -171,7 +173,7 @@ export function AgpCreateListingModal({ isOpen, user, onClose, onCreate }) {
         </label>
 
         <label className="flex flex-col gap-1.5">
-          <span className="font-label text-label-md text-on-surface">Asking Price (₹ / kg) *</span>
+          <span className="font-label text-label-md text-on-surface">{t("Asking Price (₹ / kg) *")}</span>
           <input
             type="number"
             required
@@ -187,7 +189,7 @@ export function AgpCreateListingModal({ isOpen, user, onClose, onCreate }) {
         </label>
 
         <label className="flex flex-col gap-1.5">
-          <span className="font-label text-label-md text-on-surface">District *</span>
+          <span className="font-label text-label-md text-on-surface">{t("District *")}</span>
           <input
             type="text"
             required
@@ -199,7 +201,7 @@ export function AgpCreateListingModal({ isOpen, user, onClose, onCreate }) {
         </label>
 
         <label className="flex flex-col gap-1.5">
-          <span className="font-label text-label-md text-on-surface">State *</span>
+          <span className="font-label text-label-md text-on-surface">{t("State *")}</span>
           <input
             type="text"
             required
@@ -212,7 +214,7 @@ export function AgpCreateListingModal({ isOpen, user, onClose, onCreate }) {
 
         <label className="sm:col-span-2 flex flex-col gap-1.5">
           <span className="font-label text-label-md text-on-surface">
-            Crop Photo URL (optional — local illustration used if blank)
+            {t("Crop Photo URL (optional — local illustration used if blank)")}
           </span>
           <input
             type="url"
@@ -232,14 +234,14 @@ export function AgpCreateListingModal({ isOpen, user, onClose, onCreate }) {
             onClick={onClose}
             className="min-h-[44px] px-5 rounded-md border border-outline font-label text-label-lg hover:bg-surface"
           >
-            Cancel
+            {t("Cancel")}
           </button>
           <button
             type="submit"
             disabled={isSubmitting}
             className="min-h-[44px] px-5 rounded-md bg-accent text-on-accent font-label text-label-lg hover:bg-accent-container disabled:opacity-50"
           >
-            {isSubmitting ? 'Publishing...' : 'Publish Listing'}
+            {isSubmitting ? t("Publishing...") : t("Publish Listing")}
           </button>
         </div>
       </form>

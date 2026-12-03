@@ -1,3 +1,4 @@
+import { useAgpTranslation } from '../../i18n/AgpI18n.jsx';
 import { useCallback, useEffect, useState } from 'react';
 import { CheckCircle2, XCircle } from 'lucide-react';
 import { AgpAppShell } from '../../layouts/AgpAppShell.jsx';
@@ -11,6 +12,7 @@ import {
 import { agpFormatKg } from '../../utils/agpFormatters.js';
 
 export function AgpHubIncomingPage() {
+  const { t } = useAgpTranslation();
   const { user, isDemoSession, logout, dataSource, setDataSource } = useAgpAuth();
 
   const [status, setStatus] = useState('loading');
@@ -19,6 +21,11 @@ export function AgpHubIncomingPage() {
   const [actionError, setActionError] = useState('');
   const [busyOrderId, setBusyOrderId] = useState(null);
   const [incoming, setIncoming] = useState([]);
+  const [inspections, setInspections] = useState({});
+
+  function updateInspection(job, changes) {
+    setInspections((previous) => ({ ...previous, [job.id]: { ...previous[job.id], ...changes } }));
+  }
 
   const loadIncoming = useCallback(async () => {
     setStatus('loading');
@@ -41,10 +48,21 @@ export function AgpHubIncomingPage() {
   async function handleReceive(job, qualityStatus) {
     setActionError('');
     setActionMsg('');
+    const record = inspections[job.id];
+    const rawQuantity = record?.quantity ?? String(job.quantityKg);
+    const quantityKg = Number(rawQuantity);
+    if (rawQuantity === '' || !Number.isInteger(quantityKg) || quantityKg < 0 || quantityKg > job.quantityKg) {
+      setActionError('Enter a whole received quantity between zero and the expected quantity.');
+      return;
+    }
+    if (qualityStatus === 'accepted' && quantityKg !== job.quantityKg) {
+      setActionError('Put the shipment on hold if the received quantity differs from the order.');
+      return;
+    }
     setBusyOrderId(job.orderId);
     try {
       await agpHubReceive(
-        { orderId: job.orderId, quantityKg: job.quantityKg, qualityStatus },
+        { orderId: job.orderId, quantityKg, qualityStatus, inspectionNote: record?.note?.trim() || undefined },
         { isDemoSession },
       );
       setActionMsg(
@@ -63,8 +81,8 @@ export function AgpHubIncomingPage() {
   return (
     <AgpAppShell
       user={user}
-      pageTitle="Incoming Hub Shipments"
-      pageSubtitle="Verify first-mile farm deliveries before last-mile dispatch"
+      pageTitle={t("Incoming Hub Shipments")}
+      pageSubtitle={t("Verify first-mile farm deliveries before last-mile dispatch")}
       dataSource={dataSource}
       onLogout={logout}
     >
@@ -83,8 +101,8 @@ export function AgpHubIncomingPage() {
         status={status === 'success' && incoming.length === 0 ? 'empty' : status}
         error={error}
         onRetry={loadIncoming}
-        emptyTitle="No incoming first-mile shipments awaiting verification"
-        emptyDescription="When first-mile delivery jobs arrive at your assigned hub, inspect quality and confirm receipt here."
+        emptyTitle={t("No incoming first-mile shipments awaiting verification")}
+        emptyDescription={t("When first-mile delivery jobs arrive at your assigned hub, inspect quality and confirm receipt here.")}
       >
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {incoming.map((job) => (
@@ -95,20 +113,30 @@ export function AgpHubIncomingPage() {
               <div className="flex flex-col gap-2">
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-mono text-mono-sm text-on-surface-muted">
-                    Order {job.orderId} • Job {job.id}
+                    {t("Order") + " "}{job.orderId}{" " + t("• Job") + " "}{job.id}
                   </span>
                   <AgpStatusBadge status={job.status} />
                 </div>
                 <h2 className="font-title text-title-lg text-on-surface">
-                  {agpFormatKg(job.quantityKg)} {job.cropName || 'Produce Batch'}
+                  {agpFormatKg(job.quantityKg)} {job.cropName || t("Produce Batch")}
                 </h2>
                 <p className="font-body text-body-md text-on-surface-muted">
-                  From {job.pickup?.label || job.pickup?.district} →{' '}
+                  {t("From") + " "}{job.pickup?.label || job.pickup?.district} →{' '}
                   {job.destination?.label || job.destination?.district}
                 </p>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-3 border-t border-outline">
+              {job.status === 'delivered' ? (
+                <div className="grid gap-3 pt-3 border-t border-outline">
+                  <label className="grid gap-1">
+                    <span>{t("Received quantity (kg)")}</span>
+                    <input type="number" min="0" max={job.quantityKg} step="1" value={inspections[job.id]?.quantity ?? job.quantityKg} onChange={(e) => updateInspection(job, { quantity: e.target.value })} className="min-h-[44px] px-3 rounded-md border border-outline bg-surface" />
+                  </label>
+                  <label className="grid gap-1">
+                    <span>{t("Inspection note")}</span>
+                    <textarea maxLength={500} value={inspections[job.id]?.note ?? ''} onChange={(e) => updateInspection(job, { note: e.target.value })} className="min-h-[44px] px-3 py-2 rounded-md border border-outline bg-surface" />
+                  </label>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <button
                   type="button"
                   disabled={busyOrderId === job.orderId}
@@ -116,7 +144,7 @@ export function AgpHubIncomingPage() {
                   className="min-h-[44px] px-3 rounded-md bg-accent text-on-accent font-label text-label-md hover:bg-accent-container inline-flex items-center justify-center gap-1.5"
                 >
                   <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
-                  <span>Accept &amp; Receive</span>
+                  <span>{t("Accept & Receive")}</span>
                 </button>
                 <button
                   type="button"
@@ -125,9 +153,11 @@ export function AgpHubIncomingPage() {
                   className="min-h-[44px] px-3 rounded-md border border-error/40 text-error hover:bg-error-container/40 font-label text-label-md inline-flex items-center justify-center gap-1.5"
                 >
                   <XCircle className="w-4 h-4" aria-hidden="true" />
-                  <span>Reject Quality</span>
+                  <span>{t("Record Hold")}</span>
                 </button>
-              </div>
+                  </div>
+                </div>
+              ) : <p className="text-on-surface-muted">{t("Inspection is available after first-mile delivery.")}</p>}
             </article>
           ))}
         </div>

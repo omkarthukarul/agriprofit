@@ -1,33 +1,38 @@
-import { useEffect } from 'react';
+import { useEffect, useId, useRef } from 'react';
 import { X } from 'lucide-react';
+import { useAgpTranslation } from '../i18n/AgpI18n.jsx';
 
-/**
- * Accessible dialog modal with Escape close and mobile-safe scroll container.
- */
 export function AgpModal({ isOpen, title, subtitle, onClose, children, maxWidth = 'max-w-2xl' }) {
+  const { t } = useAgpTranslation();
+  const dialogRef = useRef(null);
+  const titleId = useId();
+
   useEffect(() => {
     if (!isOpen) return undefined;
-    function handleKeyDown(event) {
-      if (event.key === 'Escape') {
-        onClose?.();
-      }
-    }
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onClose]);
+    const dialog = dialogRef.current;
+    const trigger = document.activeElement;
+    if (typeof dialog.showModal === 'function') dialog.showModal();
+    else dialog.setAttribute('open', '');
+    return () => {
+      if (dialog.open && typeof dialog.close === 'function') dialog.close();
+      if (trigger instanceof HTMLElement && trigger.isConnected) trigger.focus();
+    };
+  }, [isOpen]);
 
-  if (!isOpen) {
-    return null;
-  }
+  if (!isOpen) return null;
 
   return (
-    <div
-      className="fixed inset-0 z-50 bg-primary/60 flex items-end sm:items-center justify-center p-0 sm:p-4"
-      role="dialog"
+    <dialog
+      ref={dialogRef}
+      className="fixed inset-0 open:flex items-end sm:items-center justify-center m-0 p-0 sm:p-4 h-full w-full max-w-none max-h-none bg-transparent backdrop:bg-primary/60"
+      aria-labelledby={titleId}
       aria-modal="true"
-      aria-labelledby="agp-modal-title"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose?.();
+      onCancel={(event) => {
+        event.preventDefault();
+        onClose?.();
+      }}
+      onClick={(event) => {
+        if (event.target === event.currentTarget) onClose?.();
       }}
     >
       <div
@@ -35,7 +40,7 @@ export function AgpModal({ isOpen, title, subtitle, onClose, children, maxWidth 
       >
         <header className="flex items-start justify-between gap-4 border-b border-outline pb-4">
           <div className="min-w-0">
-            <h2 id="agp-modal-title" className="font-headline text-headline-md text-on-surface">
+            <h2 id={titleId} className="font-headline text-headline-md text-on-surface">
               {title}
             </h2>
             {subtitle ? (
@@ -45,7 +50,7 @@ export function AgpModal({ isOpen, title, subtitle, onClose, children, maxWidth 
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close dialog"
+            aria-label={t('Close dialog')}
             className="min-h-[44px] min-w-[44px] rounded-full hover:bg-surface flex items-center justify-center text-on-surface shrink-0"
           >
             <X className="w-5 h-5" aria-hidden="true" />
@@ -53,6 +58,6 @@ export function AgpModal({ isOpen, title, subtitle, onClose, children, maxWidth 
         </header>
         {children}
       </div>
-    </div>
+    </dialog>
   );
 }

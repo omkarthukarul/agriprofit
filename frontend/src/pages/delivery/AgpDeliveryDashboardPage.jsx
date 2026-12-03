@@ -1,3 +1,4 @@
+import { useAgpTranslation } from '../../i18n/AgpI18n.jsx';
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { IndianRupee, Star, Truck } from 'lucide-react';
@@ -13,6 +14,7 @@ import {
 import { agpFormatKg, agpFormatMoney } from '../../utils/agpFormatters.js';
 
 export function AgpDeliveryDashboardPage() {
+  const { t } = useAgpTranslation();
   const { user, isDemoSession, logout, dataSource, setDataSource } = useAgpAuth();
 
   const [status, setStatus] = useState('loading');
@@ -82,11 +84,11 @@ export function AgpDeliveryDashboardPage() {
   return (
     <AgpAppShell
       user={user}
-      pageTitle="Delivery Job Marketplace"
+      pageTitle={t("Delivery Job Marketplace")}
       pageSubtitle={
         user?.profile?.vehicleType
           ? `${user.profile.vehicleType} • ${agpFormatKg(user.profile.capacityKg || 0)}`
-          : 'Complete vehicle profile before accepting loads'
+          : t("Complete vehicle profile before accepting loads")
       }
       dataSource={dataSource}
       onLogout={logout}
@@ -96,20 +98,20 @@ export function AgpDeliveryDashboardPage() {
           className="min-h-[44px] px-4 rounded-md bg-primary text-on-primary font-label text-label-md hover:bg-secondary inline-flex items-center gap-2"
         >
           <Truck className="w-4 h-4" aria-hidden="true" />
-          <span>My Active Trips ({myJobs.length})</span>
+          <span>{t("My Active Trips (")}{myJobs.length})</span>
         </Link>
       }
     >
       {!user?.profile?.capacityKg ? (
         <div className="p-4 rounded-lg bg-warning-container text-on-warning-container flex flex-wrap items-center justify-between gap-3">
           <span className="font-label text-label-md">
-            Set your vehicle capacity (kg) in Profile to unlock job acceptance.
+            {t("Set your vehicle capacity (kg) in Profile to unlock job acceptance.")}
           </span>
           <Link
             to="/app/profile"
             className="min-h-[44px] px-4 rounded-md bg-primary text-on-primary font-label text-label-md inline-flex items-center"
           >
-            Set Capacity
+            {t("Set Capacity")}
           </Link>
         </div>
       ) : null}
@@ -126,29 +128,29 @@ export function AgpDeliveryDashboardPage() {
           <div className="lg:col-span-5 grid grid-cols-2 gap-4">
             <article className="bg-surface-card border border-outline rounded-lg p-5 shadow-card flex flex-col gap-1">
               <div className="flex items-center justify-between">
-                <span className="font-label text-label-md text-on-surface-muted">Earned Payout</span>
+                <span className="font-label text-label-md text-on-surface-muted">{t("Earned Payout")}</span>
                 <IndianRupee className="w-4 h-4 text-secondary" aria-hidden="true" />
               </div>
               <span className="font-headline text-headline-lg text-on-surface agp-tabular">
                 {agpFormatMoney(totalEarnings)}
               </span>
               <span className="font-body text-body-md text-success">
-                {deliveredJobs.length} delivered trips
+                {deliveredJobs.length}{" " + t("delivered trips")}
               </span>
             </article>
 
             <article className="bg-surface-card border border-outline rounded-lg p-5 shadow-card flex flex-col gap-1">
               <div className="flex items-center justify-between">
-                <span className="font-label text-label-md text-on-surface-muted">Partner Rating</span>
+                <span className="font-label text-label-md text-on-surface-muted">{t("Partner Rating")}</span>
                 <Star className="w-4 h-4 text-accent fill-accent" aria-hidden="true" />
               </div>
               <span className="font-headline text-headline-lg text-on-surface agp-tabular">
                 {typeof user?.ratingAverage === 'number'
                   ? `${user.ratingAverage.toFixed(1)} ★`
-                  : 'New'}
+                  : t("New")}
               </span>
               <span className="font-body text-body-md text-on-surface-muted">
-                {user?.ratingCount || 0} verified ratings
+                {user?.ratingCount || 0}{" " + t("verified ratings")}
               </span>
             </article>
           </div>
@@ -159,14 +161,14 @@ export function AgpDeliveryDashboardPage() {
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <span className="px-2.5 py-0.5 rounded-full bg-accent text-on-accent font-label text-label-sm">
-                      Active Trip • {activeTrip.legType}
+                      {t("Active Trip •") + " "}{activeTrip.legType}
                     </span>
                     <span className="font-mono text-mono-sm text-primary-container">
                       {activeTrip.id}
                     </span>
                   </div>
                   <span className="font-title text-title-md text-accent agp-tabular">
-                    {agpFormatMoney(activeTrip.feePaise)} Payout
+                    {agpFormatMoney(activeTrip.feePaise)}{" " + t("Payout")}
                   </span>
                 </div>
                 <div className="flex flex-wrap items-center justify-between gap-4">
@@ -191,10 +193,10 @@ export function AgpDeliveryDashboardPage() {
                     className="min-h-[44px] px-4 rounded-md bg-accent text-on-accent font-label text-label-lg hover:bg-accent-container disabled:opacity-50"
                   >
                     {busyId === activeTrip.id
-                      ? 'Updating...'
+                      ? t("Updating...")
                       : activeTrip.status === 'accepted'
-                        ? 'Mark Picked Up'
-                        : 'Mark Delivered'}
+                        ? t("Mark Picked Up")
+                        : t("Mark Delivered")}
                   </button>
                 </div>
               </>
@@ -202,17 +204,17 @@ export function AgpDeliveryDashboardPage() {
               <div className="flex flex-wrap items-center justify-between gap-3 my-auto">
                 <div>
                   <span className="font-title text-title-lg text-on-primary block">
-                    Ready for Next Dispatch
+                    {t("Ready for Next Dispatch")}
                   </span>
                   <span className="font-body text-body-md text-primary-container">
-                    Accept an available direct, first-mile or last-mile load below.
+                    {t("Accept an available direct, first-mile or last-mile load below.")}
                   </span>
                 </div>
                 <Link
                   to="/app/delivery/jobs"
                   className="min-h-[44px] px-4 rounded-md bg-accent text-on-accent font-label text-label-lg inline-flex items-center"
                 >
-                  Browse All Jobs
+                  {t("Browse All Jobs")}
                 </Link>
               </div>
             )}
@@ -243,15 +245,15 @@ export function AgpDeliveryDashboardPage() {
             ))}
           </div>
           <span className="font-body text-body-md text-on-surface-muted">
-            Payouts &amp; distances are simulated estimates (Demo)
+            {t("Payouts & distances are simulated estimates (Demo)")}
           </span>
         </section>
 
         {filteredAvailable.length === 0 ? (
           <AgpDataState
             status="empty"
-            emptyTitle="No available jobs in this lane"
-            emptyDescription="New direct, first-mile and last-mile transport jobs appear as soon as farmers confirm orders or hubs dispatch inventory."
+            emptyTitle={t("No available jobs in this lane")}
+            emptyDescription={t("New direct, first-mile and last-mile transport jobs appear as soon as farmers confirm orders or hubs dispatch inventory.")}
           />
         ) : (
           <section className="grid grid-cols-1 md:grid-cols-2 gap-6">

@@ -1,3 +1,4 @@
+import { useAgpTranslation } from '../../i18n/AgpI18n.jsx';
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, ClipboardList, FlaskConical, IndianRupee, Store } from 'lucide-react';
@@ -13,6 +14,7 @@ import {
 import { agpFormatKg, agpFormatMoney } from '../../utils/agpFormatters.js';
 
 export function AgpWholesalerDashboardPage() {
+  const { t } = useAgpTranslation();
   const { user, isDemoSession, logout, dataSource, setDataSource } = useAgpAuth();
 
   const [status, setStatus] = useState('loading');
@@ -52,8 +54,8 @@ export function AgpWholesalerDashboardPage() {
   return (
     <AgpAppShell
       user={user}
-      pageTitle="Wholesaler Portal"
-      pageSubtitle={user?.profile?.organizationName || 'Bulk B2B Buyer'}
+      pageTitle={t("Wholesaler Portal")}
+      pageSubtitle={user?.profile?.organizationName || t("Bulk B2B Buyer")}
       dataSource={dataSource}
       onLogout={logout}
       headerAction={
@@ -62,7 +64,7 @@ export function AgpWholesalerDashboardPage() {
           className="min-h-[44px] px-4 rounded-md bg-accent text-on-accent font-label text-label-lg hover:bg-accent-container inline-flex items-center gap-2"
         >
           <Store className="w-5 h-5" aria-hidden="true" />
-          <span>Browse Marketplace</span>
+          <span>{t("Browse Marketplace")}</span>
         </Link>
       }
     >
@@ -70,13 +72,13 @@ export function AgpWholesalerDashboardPage() {
         {!user?.profile?.receivingAddress ? (
           <div className="p-4 rounded-lg bg-warning-container text-on-warning-container flex flex-wrap items-center justify-between gap-3">
             <span className="font-label text-label-md">
-              Add your receiving warehouse address in Profile before placing bulk orders.
+              {t("Add your receiving warehouse address in Profile before placing bulk orders.")}
             </span>
             <Link
               to="/app/profile"
               className="min-h-[44px] px-4 rounded-md bg-primary text-on-primary font-label text-label-md inline-flex items-center"
             >
-              Update Address
+              {t("Update Address")}
             </Link>
           </div>
         ) : null}
@@ -84,52 +86,52 @@ export function AgpWholesalerDashboardPage() {
         <section className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <article className="bg-surface-card border border-outline rounded-lg p-5 shadow-card flex flex-col gap-1.5">
             <div className="flex items-center justify-between">
-              <span className="font-label text-label-md text-on-surface-muted">Committed Volume</span>
+              <span className="font-label text-label-md text-on-surface-muted">{t("Committed Volume")}</span>
               <IndianRupee className="w-5 h-5 text-secondary" aria-hidden="true" />
             </div>
             <p className="font-headline text-headline-lg text-on-surface agp-tabular">
               {agpFormatMoney(totalSpendPaise)}
             </p>
             <span className="font-body text-body-md text-on-surface-muted">
-              Across {orders.length} bulk orders
+              {t("Across") + " "}{orders.length}{" " + t("bulk orders")}
             </span>
           </article>
 
           <article className="bg-surface-card border border-outline rounded-lg p-5 shadow-card flex flex-col gap-1.5">
             <div className="flex items-center justify-between">
-              <span className="font-label text-label-md text-on-surface-muted">Active Listings</span>
+              <span className="font-label text-label-md text-on-surface-muted">{t("Active Listings")}</span>
               <Store className="w-5 h-5 text-secondary" aria-hidden="true" />
             </div>
             <p className="font-headline text-headline-lg text-on-surface agp-tabular">
               {listingCount}
             </p>
             <Link to="/app/marketplace" className="font-label text-label-md text-secondary hover:underline">
-              Explore produce lots →
+              {t("Explore produce lots →")}
             </Link>
           </article>
 
           <article className="bg-surface-card border border-outline rounded-lg p-5 shadow-card flex flex-col gap-1.5">
             <div className="flex items-center justify-between">
-              <span className="font-label text-label-md text-on-surface-muted">Sample Requests</span>
+              <span className="font-label text-label-md text-on-surface-muted">{t("Sample Requests")}</span>
               <FlaskConical className="w-5 h-5 text-secondary" aria-hidden="true" />
             </div>
             <p className="font-headline text-headline-lg text-on-surface agp-tabular">
               {samples.length}
             </p>
             <Link to="/app/samples" className="font-label text-label-md text-secondary hover:underline">
-              Manage batch samples →
+              {t("Manage batch samples →")}
             </Link>
           </article>
         </section>
 
         <section className="bg-surface-card border border-outline rounded-lg p-6 shadow-card flex flex-col gap-4">
           <div className="flex items-center justify-between">
-            <h2 className="font-title text-title-lg text-on-surface">Recent Bulk Orders</h2>
+            <h2 className="font-title text-title-lg text-on-surface">{t("Recent Bulk Orders")}</h2>
             <Link
               to="/app/orders"
               className="font-label text-label-lg text-secondary hover:underline inline-flex items-center gap-1"
             >
-              <span>Manage all orders</span>
+              <span>{t("Manage all orders")}</span>
               <ArrowRight className="w-4 h-4" aria-hidden="true" />
             </Link>
           </div>
@@ -137,7 +139,7 @@ export function AgpWholesalerDashboardPage() {
           {orders.length === 0 ? (
             <div className="py-6 text-center text-on-surface-muted flex flex-col items-center gap-2">
               <ClipboardList className="w-6 h-6 text-secondary" aria-hidden="true" />
-              <p>No bulk orders placed yet. Start in the B2B Marketplace.</p>
+              <p>{t("No bulk orders placed yet. Start in the B2B Marketplace.")}</p>
             </div>
           ) : (
             <div className="divide-y divide-outline">
@@ -157,7 +159,7 @@ export function AgpWholesalerDashboardPage() {
                       {agpFormatKg(order.quantityKg)} {order.cropName}
                     </p>
                     <p className="font-body text-body-md text-on-surface-muted">
-                      Farmer: {order.farmer?.displayName || 'Producer'} • Dest:{' '}
+                      {t("Farmer:") + " "}{order.farmer?.displayName || t("Producer")}{" " + t("• Dest:")}{' '}
                       {order.destination?.district}
                     </p>
                   </div>

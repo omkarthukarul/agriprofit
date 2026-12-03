@@ -1,3 +1,4 @@
+import { useAgpTranslation } from '../i18n/AgpI18n.jsx';
 import { AlertTriangle, Inbox, RefreshCw } from 'lucide-react';
 
 /**
@@ -13,6 +14,7 @@ export function AgpDataState({
   emptyAction = null,
   children,
 }) {
+  const { t } = useAgpTranslation();
   if (status === 'loading') {
     return (
       <div
@@ -25,7 +27,7 @@ export function AgpDataState({
           <div className="h-24 rounded-md bg-surface animate-pulse" />
           <div className="h-24 rounded-md bg-surface animate-pulse" />
         </div>
-        <span className="sr-only">Loading AgriProfit data</span>
+        <span className="sr-only">{t("Loading AgriProfit data")}</span>
       </div>
     );
   }
@@ -40,10 +42,10 @@ export function AgpDataState({
           <AlertTriangle className="w-5 h-5 text-error shrink-0 mt-0.5" aria-hidden="true" />
           <div>
             <h3 className="font-title text-title-md text-on-error-container">
-              Unable to load data
+              {t("Unable to load data")}
             </h3>
             <p className="font-body text-body-md text-on-surface mt-1">
-              {error?.message || error || 'Something went wrong while contacting the server.'}
+              {error?.message || error || t("Something went wrong while contacting the server.")}
             </p>
           </div>
         </div>
@@ -54,7 +56,7 @@ export function AgpDataState({
             className="min-h-[44px] px-4 rounded-md bg-surface-card border border-outline font-label text-label-lg text-on-surface hover:bg-surface-subtle inline-flex items-center justify-center gap-2 shrink-0"
           >
             <RefreshCw className="w-4 h-4" aria-hidden="true" />
-            <span>Retry</span>
+            <span>{t("Retry")}</span>
           </button>
         ) : null}
       </div>

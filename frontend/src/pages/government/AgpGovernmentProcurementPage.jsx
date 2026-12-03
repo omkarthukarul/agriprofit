@@ -1,3 +1,4 @@
+import { useAgpTranslation } from '../../i18n/AgpI18n.jsx';
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { PlusCircle } from 'lucide-react';
@@ -13,6 +14,7 @@ import {
 import { agpFormatDate, agpFormatKg, agpFormatMoney } from '../../utils/agpFormatters.js';
 
 export function AgpGovernmentProcurementPage() {
+  const { t } = useAgpTranslation();
   const { user, isDemoSession, logout, dataSource, setDataSource } = useAgpAuth();
 
   const [status, setStatus] = useState('loading');
@@ -80,8 +82,8 @@ export function AgpGovernmentProcurementPage() {
   return (
     <AgpAppShell
       user={user}
-      pageTitle="Government Procurement"
-      pageSubtitle="Publish public requirements and track institutional bulk orders"
+      pageTitle={t("Government Procurement")}
+      pageSubtitle={t("Publish public requirements and track institutional bulk orders")}
       dataSource={dataSource}
       onLogout={logout}
       headerAction={
@@ -89,7 +91,7 @@ export function AgpGovernmentProcurementPage() {
           to="/app/marketplace"
           className="min-h-[44px] px-4 rounded-md bg-primary text-on-primary font-label text-label-md inline-flex items-center"
         >
-          Order from Marketplace
+          {t("Order from Marketplace")}
         </Link>
       }
     >
@@ -100,10 +102,10 @@ export function AgpGovernmentProcurementPage() {
       >
         <div>
           <h2 className="font-headline text-headline-md text-on-surface">
-            Publish Procurement Requirement
+            {t("Publish Procurement Requirement")}
           </h2>
           <p className="font-body text-body-md text-on-surface-muted">
-            Separate from normal marketplace orders; signals district demand to registered farmers.
+            {t("Separate from normal marketplace orders; signals district demand to registered farmers.")}
           </p>
         </div>
 
@@ -115,18 +117,18 @@ export function AgpGovernmentProcurementPage() {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <label className="flex flex-col gap-1">
-            <span className="font-label text-label-md">Crop Name *</span>
+            <span className="font-label text-label-md">{t("Crop Name *")}</span>
             <input
               type="text"
               required
               value={cropName}
               onChange={(e) => setCropName(e.target.value)}
-              placeholder="e.g. Red Onion"
+              placeholder={t("e.g. Red Onion")}
               className="min-h-[44px] rounded-md border border-outline px-3 py-2 text-body-md"
             />
           </label>
           <label className="flex flex-col gap-1">
-            <span className="font-label text-label-md">Quantity (kg) *</span>
+            <span className="font-label text-label-md">{t("Quantity (kg) *")}</span>
             <input
               type="number"
               required
@@ -138,7 +140,7 @@ export function AgpGovernmentProcurementPage() {
             />
           </label>
           <label className="flex flex-col gap-1">
-            <span className="font-label text-label-md">District *</span>
+            <span className="font-label text-label-md">{t("District *")}</span>
             <input
               type="text"
               required
@@ -148,7 +150,7 @@ export function AgpGovernmentProcurementPage() {
             />
           </label>
           <label className="flex flex-col gap-1">
-            <span className="font-label text-label-md">Deadline *</span>
+            <span className="font-label text-label-md">{t("Deadline *")}</span>
             <input
               type="date"
               required
@@ -166,7 +168,7 @@ export function AgpGovernmentProcurementPage() {
             className="min-h-[44px] px-5 rounded-md bg-accent text-on-accent font-label text-label-lg hover:bg-accent-container inline-flex items-center gap-2"
           >
             <PlusCircle className="w-4 h-4" aria-hidden="true" />
-            <span>{isSaving ? 'Publishing...' : 'Publish Requirement'}</span>
+            <span>{isSaving ? t("Publishing...") : t("Publish Requirement")}</span>
           </button>
         </div>
       </form>
@@ -175,10 +177,10 @@ export function AgpGovernmentProcurementPage() {
         <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div className="bg-surface-card border border-outline rounded-lg p-6 shadow-card flex flex-col gap-4">
             <h3 className="font-title text-title-lg text-on-surface">
-              Open Requirements ({requirements.length})
+              {t("Open Requirements (")}{requirements.length})
             </h3>
             {requirements.length === 0 ? (
-              <p className="font-body text-body-md text-on-surface-muted">No requirements yet.</p>
+              <p className="font-body text-body-md text-on-surface-muted">{t("No requirements yet.")}</p>
             ) : (
               <div className="flex flex-col gap-3">
                 {requirements.map((req) => (
@@ -194,7 +196,7 @@ export function AgpGovernmentProcurementPage() {
                         {req.cropName} — {agpFormatKg(req.quantityKg)}
                       </span>
                       <span className="font-body text-label-sm text-on-surface-muted block">
-                        {req.district} • Due {agpFormatDate(req.deadline)}
+                        {req.district}{" " + t("• Due") + " "}{agpFormatDate(req.deadline)}
                       </span>
                     </div>
                     <AgpStatusBadge status={req.status} />
@@ -207,15 +209,15 @@ export function AgpGovernmentProcurementPage() {
           <div className="bg-surface-card border border-outline rounded-lg p-6 shadow-card flex flex-col gap-4">
             <div className="flex items-center justify-between">
               <h3 className="font-title text-title-lg text-on-surface">
-                Procurement Expenditure Ledger
+                {t("Procurement Expenditure Ledger")}
               </h3>
               <Link to="/app/orders" className="font-label text-label-md text-secondary hover:underline">
-                Full orders →
+                {t("Full orders →")}
               </Link>
             </div>
             {orders.length === 0 ? (
               <p className="font-body text-body-md text-on-surface-muted">
-                No government bulk orders placed yet.
+                {t("No government bulk orders placed yet.")}
               </p>
             ) : (
               <div className="flex flex-col gap-3">

@@ -43,6 +43,7 @@ export function mongoStore(uri, databaseName = 'agriprofit') {
 
   return {
     transaction,
+    close:()=>client.close(),
     read(kind,id){return structuredClone(context.getStore().records.get(key(kind,id))?.body);},
     all(kind){
       return Array.from(context.getStore().records.values())

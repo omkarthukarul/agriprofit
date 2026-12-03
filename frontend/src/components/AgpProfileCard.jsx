@@ -1,3 +1,5 @@
+import { AgpPublicText } from '../i18n/AgpPublicText.jsx';
+import { useAgpTranslation } from '../i18n/AgpI18n.jsx';
 import { MapPin, ArrowUpRight } from 'lucide-react';
 import { agpGetInitials, agpRoleLabel } from '../utils/agpFormatters.js';
 import { AgpRatingSummary } from './AgpRatingSummary.jsx';
@@ -7,6 +9,7 @@ import { AgpRatingSummary } from './AgpRatingSummary.jsx';
  * Never renders private fields (email, phone, receivingAddress, hubId).
  */
 export function AgpProfileCard({ profile, onView }) {
+  const { t } = useAgpTranslation();
   if (!profile) {
     return null;
   }
@@ -53,57 +56,57 @@ export function AgpProfileCard({ profile, onView }) {
             onClick={() => onView(profile)}
             className="min-h-[44px] px-3.5 rounded-md border border-outline bg-surface hover:bg-surface-subtle font-label text-label-md text-on-surface inline-flex items-center gap-1.5 shrink-0"
           >
-            <span>View Profile</span>
+            <span>{t("View Profile")}</span>
             <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
           </button>
         ) : null}
       </div>
 
       {profile.bio ? (
-        <p className="font-body text-body-md text-on-surface-muted">{profile.bio}</p>
+        <p className="font-body text-body-md text-on-surface-muted"><AgpPublicText text={profile.bio} /></p>
       ) : null}
 
       <div className="flex flex-wrap gap-3 pt-3 border-t border-outline">
         {profile.role === 'farmer' && roleDetails.farmName ? (
           <span className="px-3 py-1 rounded-md bg-surface font-label text-label-md text-on-surface">
-            Farm: {roleDetails.farmName}
+            {t("Farm:") + " "}{roleDetails.farmName}
           </span>
         ) : null}
         {profile.role === 'farmer' && roleDetails.farmAreaHectares !== undefined ? (
           <span className="px-3 py-1 rounded-md bg-surface font-label text-label-md text-on-surface agp-tabular">
-            {roleDetails.farmAreaHectares} ha
+            {roleDetails.farmAreaHectares}{" " + t("ha")}
           </span>
         ) : null}
         {profile.role === 'farmer' && Array.isArray(roleDetails.crops) && roleDetails.crops.length > 0 ? (
           <span className="px-3 py-1 rounded-md bg-surface font-label text-label-md text-on-surface">
-            Crops: {roleDetails.crops.join(', ')}
+            {t("Crops:") + " "}{roleDetails.crops.join(', ')}
           </span>
         ) : null}
 
         {profile.role === 'wholesaler' && roleDetails.organizationName ? (
           <span className="px-3 py-1 rounded-md bg-surface font-label text-label-md text-on-surface">
-            Org: {roleDetails.organizationName}
+            {t("Org:") + " "}{roleDetails.organizationName}
           </span>
         ) : null}
         {profile.role === 'wholesaler' && roleDetails.businessType ? (
           <span className="px-3 py-1 rounded-md bg-surface font-label text-label-md text-on-surface">
-            Type: {roleDetails.businessType}
+            {t("Type:") + " "}{roleDetails.businessType}
           </span>
         ) : null}
 
         {profile.role === 'deliveryPartner' && roleDetails.vehicleType ? (
           <span className="px-3 py-1 rounded-md bg-surface font-label text-label-md text-on-surface">
-            Vehicle: {roleDetails.vehicleType}
+            {t("Vehicle:") + " "}{roleDetails.vehicleType}
           </span>
         ) : null}
         {profile.role === 'deliveryPartner' && roleDetails.capacityKg !== undefined ? (
           <span className="px-3 py-1 rounded-md bg-surface font-label text-label-md text-on-surface agp-tabular">
-            Capacity: {roleDetails.capacityKg} kg
+            {t("Capacity:") + " "}{roleDetails.capacityKg}{" " + t("kg")}
           </span>
         ) : null}
         {profile.role === 'deliveryPartner' && roleDetails.serviceArea ? (
           <span className="px-3 py-1 rounded-md bg-surface font-label text-label-md text-on-surface">
-            Route: {roleDetails.serviceArea}
+            {t("Route:") + " "}{roleDetails.serviceArea}
           </span>
         ) : null}
 
@@ -114,7 +117,7 @@ export function AgpProfileCard({ profile, onView }) {
         ) : null}
         {profile.role === 'government' && roleDetails.department ? (
           <span className="px-3 py-1 rounded-md bg-surface font-label text-label-md text-on-surface">
-            Dept: {roleDetails.department}
+            {t("Dept:") + " "}{roleDetails.department}
           </span>
         ) : null}
       </div>

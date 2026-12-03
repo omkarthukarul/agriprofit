@@ -6,7 +6,7 @@
  */
 
 import { createContext, useCallback, useEffect, useState } from 'react';
-import { agpSetAuthToken } from '../services/agpApiRequest.js';
+import { agpApiRequest, agpGetAuthToken, agpSetAuthToken } from '../services/agpApiRequest.js';
 import {
   agpFetchMe,
   agpLogin,
@@ -127,6 +127,11 @@ export function AgpAuthProvider({ children }) {
   }, []);
 
   const logout = useCallback(() => {
+    if (agpGetAuthToken()) {
+      void agpApiRequest('/auth/logout', { method: 'POST', body: {} }).catch(() => {
+        // Local logout still completes if the connection is unavailable.
+      });
+    }
     agpSaveSessionToken(null);
     try {
       sessionStorage.removeItem(AGP_DEMO_ROLE_KEY);

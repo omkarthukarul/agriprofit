@@ -1,3 +1,4 @@
+import { useAgpTranslation } from '../../i18n/AgpI18n.jsx';
 import { useCallback, useEffect, useState } from 'react';
 import { Truck } from 'lucide-react';
 import { AgpAppShell } from '../../layouts/AgpAppShell.jsx';
@@ -11,6 +12,7 @@ import {
 import { agpFormatKg } from '../../utils/agpFormatters.js';
 
 export function AgpHubDispatchPage() {
+  const { t } = useAgpTranslation();
   const { user, isDemoSession, logout, dataSource, setDataSource } = useAgpAuth();
 
   const [status, setStatus] = useState('loading');
@@ -58,8 +60,8 @@ export function AgpHubDispatchPage() {
   return (
     <AgpAppShell
       user={user}
-      pageTitle="Outgoing Hub Dispatch"
-      pageSubtitle="Create last-mile delivery jobs strictly for quality-accepted inventory"
+      pageTitle={t("Outgoing Hub Dispatch")}
+      pageSubtitle={t("Create last-mile delivery jobs strictly for quality-accepted inventory")}
       dataSource={dataSource}
       onLogout={logout}
     >
@@ -78,8 +80,8 @@ export function AgpHubDispatchPage() {
         status={status === 'success' && inventory.length === 0 ? 'empty' : status}
         error={error}
         onRetry={loadDispatchQueue}
-        emptyTitle="No verified lots ready for dispatch"
-        emptyDescription="Accept incoming shipments first to generate last-mile delivery jobs."
+        emptyTitle={t("No verified lots ready for dispatch")}
+        emptyDescription={t("Accept incoming shipments first to generate last-mile delivery jobs.")}
       >
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {inventory.map((item) => {
@@ -101,10 +103,10 @@ export function AgpHubDispatchPage() {
                     </div>
                   </div>
                   <h2 className="font-title text-title-lg text-on-surface">
-                    {agpFormatKg(item.quantityKg)} {item.cropName || 'Verified Produce'}
+                    {agpFormatKg(item.quantityKg)} {item.cropName || t("Verified Produce")}
                   </h2>
                   <p className="font-body text-body-md text-on-surface-muted">
-                    Buyer Destination: {item.buyerDestination?.label || item.buyerDestination?.district}
+                    {t("Buyer Destination:") + " "}{item.buyerDestination?.label || item.buyerDestination?.district}
                   </p>
                 </div>
 
@@ -118,15 +120,15 @@ export function AgpHubDispatchPage() {
                     <Truck className="w-5 h-5" aria-hidden="true" />
                     <span>
                       {busyOrderId === item.orderId
-                        ? 'Creating Job...'
-                        : 'Dispatch Last-Mile Job'}
+                        ? t("Creating Job...")
+                        : t("Dispatch Last-Mile Job")}
                     </span>
                   </button>
                 ) : (
                   <div className="p-3 rounded-md bg-surface text-label-md text-on-surface-muted">
                     {item.status === 'dispatched'
-                      ? 'Last-mile delivery job already dispatched.'
-                      : 'Blocked from dispatch until quality verification passes.'}
+                      ? t("Last-mile delivery job already dispatched.")
+                      : t("Blocked from dispatch until quality verification passes.")}
                   </div>
                 )}
               </article>

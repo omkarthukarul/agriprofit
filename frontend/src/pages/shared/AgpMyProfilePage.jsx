@@ -1,3 +1,5 @@
+import { AgpPublicText } from '../../i18n/AgpPublicText.jsx';
+import { useAgpTranslation } from '../../i18n/AgpI18n.jsx';
 import { useCallback, useEffect, useState } from 'react';
 import { CheckCircle2, Mail, MapPin, Phone, Star } from 'lucide-react';
 import { AgpAppShell } from '../../layouts/AgpAppShell.jsx';
@@ -8,6 +10,7 @@ import { agpGetProfileReviews } from '../../services/agpPlatformService.js';
 import { agpFormatDate, agpRoleLabel } from '../../utils/agpFormatters.js';
 
 export function AgpMyProfilePage() {
+  const { t } = useAgpTranslation();
   const { user, isDemoSession, logout, dataSource, updateProfile } = useAgpAuth();
 
   const [isSaving, setIsSaving] = useState(false);
@@ -49,8 +52,8 @@ export function AgpMyProfilePage() {
   return (
     <AgpAppShell
       user={user}
-      pageTitle="My Profile & Account"
-      pageSubtitle={`${agpRoleLabel(user?.role)} • Private & Public View`}
+      pageTitle={t("My Profile & Account")}
+      pageSubtitle={t("{arg0} • Private & Public View", { arg0: agpRoleLabel(user?.role) })}
       dataSource={dataSource}
       onLogout={logout}
     >
@@ -65,14 +68,14 @@ export function AgpMyProfilePage() {
         <div className="lg:col-span-5 flex flex-col gap-5">
           <div>
             <h2 className="font-title text-title-md text-on-surface-muted mb-2">
-              Public Reputation Preview
+              {t("Public Reputation Preview")}
             </h2>
             <AgpProfileCard profile={user} />
           </div>
 
           <section className="bg-surface-card border border-outline rounded-lg p-5 shadow-card flex flex-col gap-3">
             <h3 className="font-title text-title-md text-on-surface">
-              Private Account Details (Visible only to you)
+              {t("Private Account Details (Visible only to you)")}
             </h3>
             <div className="flex flex-col gap-2 text-body-md">
               <div className="flex items-center gap-2 text-on-surface">
@@ -81,12 +84,12 @@ export function AgpMyProfilePage() {
               </div>
               <div className="flex items-center gap-2 text-on-surface">
                 <Phone className="w-4 h-4 text-secondary shrink-0" aria-hidden="true" />
-                <span>{user?.phone || 'Phone not added'}</span>
+                <span>{user?.phone || t("Phone not added")}</span>
               </div>
               {user?.profile?.receivingAddress ? (
                 <div className="flex items-start gap-2 text-on-surface">
                   <MapPin className="w-4 h-4 text-secondary shrink-0 mt-0.5" aria-hidden="true" />
-                  <span>Receiving Address: {user.profile.receivingAddress}</span>
+                  <span>{t("Receiving Address:") + " "}{user.profile.receivingAddress}</span>
                 </div>
               ) : null}
             </div>
@@ -94,11 +97,11 @@ export function AgpMyProfilePage() {
 
           <section className="bg-surface-card border border-outline rounded-lg p-5 shadow-card flex flex-col gap-3">
             <h3 className="font-title text-title-md text-on-surface">
-              Verified Reviews Received ({reviews.length})
+              {t("Verified Reviews Received (")}{reviews.length})
             </h3>
             {reviews.length === 0 ? (
               <p className="font-body text-body-md text-on-surface-muted">
-                No verified transaction reviews yet.
+                {t("No verified transaction reviews yet.")}
               </p>
             ) : (
               <div className="flex flex-col gap-3">
@@ -106,7 +109,7 @@ export function AgpMyProfilePage() {
                   <div key={rev.id} className="p-3 rounded-md bg-surface border border-outline">
                     <div className="flex items-center justify-between gap-2">
                       <span className="font-label text-label-md text-on-surface">
-                        {rev.reviewerName || 'Verified Participant'}
+                        {rev.reviewerName || t("Verified Participant")}
                       </span>
                       <span className="inline-flex items-center gap-1 font-label text-label-md text-primary agp-tabular">
                         <Star className="w-3.5 h-3.5 fill-accent text-accent" aria-hidden="true" />
@@ -115,7 +118,7 @@ export function AgpMyProfilePage() {
                     </div>
                     {rev.comment ? (
                       <p className="font-body text-body-md text-on-surface-muted mt-1">
-                        {rev.comment}
+                        <AgpPublicText text={rev.comment} />
                       </p>
                     ) : null}
                     <span className="font-body text-label-sm text-on-surface-muted block mt-1">

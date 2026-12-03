@@ -1,3 +1,4 @@
+import { useAgpTranslation } from '../../i18n/AgpI18n.jsx';
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AgpAppShell } from '../../layouts/AgpAppShell.jsx';
@@ -14,6 +15,7 @@ import {
 const AGP_FARMER_ORDER_TABS = ['all', 'pending', 'confirmed', 'inTransit', 'delivered', 'completed'];
 
 export function AgpFarmerOrdersPage() {
+  const { t } = useAgpTranslation();
   const navigate = useNavigate();
   const { user, isDemoSession, logout, dataSource, setDataSource } = useAgpAuth();
 
@@ -69,8 +71,8 @@ export function AgpFarmerOrdersPage() {
   return (
     <AgpAppShell
       user={user}
-      pageTitle="Farmer Orders"
-      pageSubtitle="Confirm incoming bulk orders, inspect routes and rate buyers"
+      pageTitle={t("Farmer Orders")}
+      pageSubtitle={t("Confirm incoming bulk orders, inspect routes and rate buyers")}
       dataSource={dataSource}
       onLogout={logout}
     >
@@ -86,7 +88,7 @@ export function AgpFarmerOrdersPage() {
                 : 'bg-surface-card border border-outline text-on-surface hover:bg-surface-subtle'
             }`}
           >
-            {tab === 'inTransit' ? 'In Transit' : tab}
+            {tab === 'inTransit' ? t("In Transit") : tab}
           </button>
         ))}
       </div>
@@ -101,8 +103,8 @@ export function AgpFarmerOrdersPage() {
         status={status === 'success' && orders.length === 0 ? 'empty' : status}
         error={error}
         onRetry={loadOrders}
-        emptyTitle="No orders in this status"
-        emptyDescription="When wholesalers or government buyers place bulk orders on your lots, they appear here for confirmation."
+        emptyTitle={t("No orders in this status")}
+        emptyDescription={t("When wholesalers or government buyers place bulk orders on your lots, they appear here for confirmation.")}
       >
         <div className="flex flex-col gap-4">
           {orders.map((order) => (

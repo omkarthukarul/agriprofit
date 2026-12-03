@@ -1,3 +1,4 @@
+import { useAgpTranslation } from '../i18n/AgpI18n.jsx';
 import { Award, Ban } from 'lucide-react';
 import { agpFormatMoney, agpMinutesToEta } from '../utils/agpFormatters.js';
 import { AgpSourceBadge } from './AgpSourceBadge.jsx';
@@ -12,6 +13,7 @@ export function AgpProfitComparison({
   selectedOptionId = null,
   onSelectOption,
 }) {
+  const { t } = useAgpTranslation();
   if (!Array.isArray(options) || options.length === 0) {
     return null;
   }
@@ -38,11 +40,11 @@ export function AgpProfitComparison({
             <div className="flex flex-wrap items-center gap-2">
               <span className="px-3 py-1 rounded-full bg-accent text-on-accent font-label text-label-md inline-flex items-center gap-1.5">
                 <Award className="w-4 h-4" aria-hidden="true" />
-                Recommended • {recommended.routeType === 'hub' ? 'Hub-Based Delivery' : 'Direct Delivery'}
+                {t("Recommended •") + " "}{recommended.routeType === 'hub' ? t("Hub-Based Delivery") : t("Direct Delivery")}
               </span>
               {savingsPct && savingsPaise > 0 ? (
                 <span className="px-2.5 py-1 rounded-full bg-secondary text-primary-container font-label text-label-sm">
-                  Est. +{savingsPct}% Net Gain
+                  {t("Est. +")}{savingsPct}{t("% Net Gain")}
                 </span>
               ) : null}
             </div>
@@ -55,7 +57,7 @@ export function AgpProfitComparison({
           <div className="lg:col-span-5 bg-secondary rounded-lg p-5 grid grid-cols-2 gap-4">
             <div>
               <span className="font-label text-label-sm text-primary-container block">
-                Est. Net Proceeds
+                {t("Est. Net Proceeds")}
               </span>
               <span className="font-display text-display-md-mobile sm:text-display-md text-accent agp-tabular">
                 {agpFormatMoney(recommended.netPaise)}
@@ -63,7 +65,7 @@ export function AgpProfitComparison({
             </div>
             <div>
               <span className="font-label text-label-sm text-primary-container block">
-                {savingsPaise > 0 ? 'Est. Gain vs Direct' : 'Est. Logistics Cost'}
+                {savingsPaise > 0 ? t("Est. Gain vs Direct") : t("Est. Logistics Cost")}
               </span>
               <span className="font-headline text-headline-lg text-on-primary agp-tabular">
                 {savingsPaise > 0
@@ -71,7 +73,7 @@ export function AgpProfitComparison({
                   : agpFormatMoney(recommended.totalCostPaise)}
               </span>
               <span className="font-body text-label-sm text-primary-container block">
-                ETA {agpMinutesToEta(recommended.estimatedMinutes)}
+                {t("ETA") + " "}{agpMinutesToEta(recommended.estimatedMinutes)}
               </span>
             </div>
           </div>
@@ -84,10 +86,10 @@ export function AgpProfitComparison({
           <Ban className="w-5 h-5 text-error shrink-0" aria-hidden="true" />
           <div>
             <h2 className="font-title text-title-md text-on-error-container">
-              No feasible route found
+              {t("No feasible route found")}
             </h2>
             <p className="font-body text-body-md text-on-surface">
-              Adjust quantity or destination and re-run the optimizer.
+              {t("Adjust quantity or destination and re-run the optimizer.")}
             </p>
           </div>
         </section>
@@ -98,22 +100,21 @@ export function AgpProfitComparison({
         <header className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h3 className="font-title text-title-lg text-on-surface">
-              Net Proceeds &amp; Cost Breakdown
+              {t("Net Proceeds & Cost Breakdown")}
             </h3>
             <p className="font-body text-body-md text-on-surface-muted">
-              Net proceeds = Gross revenue minus estimated transport and hub handling
+              {t("Net proceeds = Gross revenue minus estimated transport and hub handling")}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-4 text-label-md">
             <span className="inline-flex items-center gap-1.5">
-              <span className="w-3 h-3 rounded-sm bg-accent inline-block" /> Recommended Net
+              <span className="w-3 h-3 rounded-sm bg-accent inline-block" />{" " + t("Recommended Net")}
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="w-3 h-3 rounded-sm bg-primary inline-block" /> Net Proceeds
+              <span className="w-3 h-3 rounded-sm bg-primary inline-block" />{" " + t("Net Proceeds")}
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="w-3 h-3 rounded-sm bg-outline-strong/60 inline-block" /> Logistics
-              Cost
+              <span className="w-3 h-3 rounded-sm bg-outline-strong/60 inline-block" />{" " + t("Logistics Cost")}
             </span>
           </div>
         </header>
@@ -131,26 +132,26 @@ export function AgpProfitComparison({
                     {idx + 1}. {opt.label}{' '}
                     {isRec ? (
                       <span className="ml-1.5 px-2 py-0.5 rounded-full bg-success-container text-on-success-container text-label-sm">
-                        Best
+                        {t("Best")}
                       </span>
                     ) : null}
                     {!opt.feasible ? (
                       <span className="ml-1.5 px-2 py-0.5 rounded-full bg-error-container text-on-error-container text-label-sm">
-                        Infeasible
+                        {t("Infeasible")}
                       </span>
                     ) : null}
                   </span>
                   <span className="agp-tabular text-primary">
-                    Net: {agpFormatMoney(opt.netPaise)}{' '}
+                    {t("Net:") + " "}{agpFormatMoney(opt.netPaise)}{' '}
                     <span className="text-on-surface-muted font-body">
-                      / {agpFormatMoney(opt.grossPaise)} gross (-{agpFormatMoney(opt.totalCostPaise)})
+                      / {agpFormatMoney(opt.grossPaise)}{" " + t("gross (-")}{agpFormatMoney(opt.totalCostPaise)})
                     </span>
                   </span>
                 </div>
 
                 <div
                   className="w-full h-8 rounded-md bg-surface flex overflow-hidden border border-outline"
-                  aria-label={`${opt.label} net proceeds ${agpFormatMoney(opt.netPaise)}`}
+                  aria-label={t("{arg0} net proceeds {arg1}", { arg0: opt.label, arg1: agpFormatMoney(opt.netPaise) })}
                 >
                   <div
                     className={`h-full flex items-center px-3 font-label text-label-md agp-tabular truncate ${
@@ -162,7 +163,7 @@ export function AgpProfitComparison({
                     }`}
                     style={{ width: `${Math.min(100, netPct)}%` }}
                   >
-                    {agpFormatMoney(opt.netPaise)} Net
+                    {agpFormatMoney(opt.netPaise)}{" " + t("Net")}
                   </div>
                   {costPct > 0 ? (
                     <div
@@ -196,10 +197,10 @@ export function AgpProfitComparison({
                 <div className="flex items-center justify-between gap-2">
                   {isRec ? (
                     <span className="px-2.5 py-1 rounded-full bg-accent text-on-accent font-label text-label-sm">
-                      Recommended
+                      {t("Recommended")}
                     </span>
                   ) : (
-                    <AgpSourceBadge isSimulated={opt.isSimulated !== false} source="Estimate" />
+                    <AgpSourceBadge isSimulated={opt.isSimulated !== false} source={t("Estimate")} />
                   )}
                   <span className="px-2.5 py-1 rounded-full bg-surface text-on-surface-muted font-label text-label-sm border border-outline capitalize">
                     {opt.routeType}
@@ -209,18 +210,30 @@ export function AgpProfitComparison({
                 <div>
                   <h4 className="font-title text-title-lg text-on-surface">{opt.label}</h4>
                   <p className="font-body text-body-md text-on-surface-muted mt-0.5">
-                    {opt.distanceKm ? `${opt.distanceKm} km • ` : ''}ETA{' '}
+                    {opt.distanceKm ? t("{arg0} km • ", { arg0: opt.distanceKm }) : ''}{t("ETA")}{' '}
                     {agpMinutesToEta(opt.estimatedMinutes)}
                   </p>
                 </div>
 
+                {opt.marketPriceSource ? (
+                  <AgpSourceBadge
+                    source={opt.marketPriceSource === 'listing' ? t("Listing price") : opt.marketPriceSource}
+                    observedAt={opt.marketPriceObservedAt}
+                    isSimulated={opt.marketPriceIsSimulated}
+                  />
+                ) : null}
+                {opt.distanceSource === 'openrouteservice' ? (
+                  <p className="text-label-sm text-on-surface-muted">
+                    {t("Road estimate between district headquarters • © openrouteservice.org by HeiGIT · © OpenStreetMap contributors")}
+                  </p>
+                ) : null}
                 <dl className="flex flex-col gap-2 pt-3 border-t border-outline text-body-md">
                   <div className="flex justify-between">
-                    <dt className="text-on-surface-muted">Gross order revenue</dt>
+                    <dt className="text-on-surface-muted">{t("Gross order revenue")}</dt>
                     <dd className="font-label agp-tabular">{agpFormatMoney(opt.grossPaise)}</dd>
                   </div>
                   <div className="flex justify-between">
-                    <dt className="text-on-surface-muted">Est. total deductions</dt>
+                    <dt className="text-on-surface-muted">{t("Est. total deductions")}</dt>
                     <dd className="text-error agp-tabular">
                       -{agpFormatMoney(opt.totalCostPaise)}
                     </dd>
@@ -235,7 +248,7 @@ export function AgpProfitComparison({
               <div className="pt-3 border-t border-outline flex flex-col gap-3">
                 <div className="flex items-baseline justify-between">
                   <span className="font-label text-label-md text-on-surface-muted">
-                    Est. Net Proceeds
+                    {t("Est. Net Proceeds")}
                   </span>
                   <span className="font-headline text-headline-md text-primary agp-tabular">
                     {agpFormatMoney(opt.netPaise)}
@@ -253,7 +266,7 @@ export function AgpProfitComparison({
                         : 'bg-surface-card border border-outline text-on-surface hover:bg-surface-subtle'
                     }`}
                   >
-                    {isSelected ? 'Selected Route' : isRec ? 'Use Recommended Route' : 'Choose Route'}
+                    {isSelected ? t("Selected Route") : isRec ? t("Use Recommended Route") : t("Choose Route")}
                   </button>
                 ) : null}
               </div>

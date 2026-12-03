@@ -1,3 +1,4 @@
+import { useAgpTranslation } from '../../i18n/AgpI18n.jsx';
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AgpAppShell } from '../../layouts/AgpAppShell.jsx';
@@ -11,6 +12,7 @@ import {
 import { agpFormatDateTime } from '../../utils/agpFormatters.js';
 
 export function AgpSamplesPage() {
+  const { t } = useAgpTranslation();
   const { user, isDemoSession, logout, dataSource, setDataSource } = useAgpAuth();
 
   const [status, setStatus] = useState('loading');
@@ -55,8 +57,8 @@ export function AgpSamplesPage() {
   return (
     <AgpAppShell
       user={user}
-      pageTitle="Batch-Linked Sample Requests"
-      pageSubtitle="Quality evaluation requests linked directly to produce batches"
+      pageTitle={t("Batch-Linked Sample Requests")}
+      pageSubtitle={t("Quality evaluation requests linked directly to produce batches")}
       dataSource={dataSource}
       onLogout={logout}
       headerAction={
@@ -65,7 +67,7 @@ export function AgpSamplesPage() {
             to="/app/marketplace"
             className="min-h-[44px] px-4 rounded-md bg-primary text-on-primary font-label text-label-md inline-flex items-center"
           >
-            Browse Lots
+            {t("Browse Lots")}
           </Link>
         ) : null
       }
@@ -80,8 +82,8 @@ export function AgpSamplesPage() {
         status={status === 'success' && samples.length === 0 ? 'empty' : status}
         error={error}
         onRetry={loadSamples}
-        emptyTitle="No batch sample requests yet"
-        emptyDescription="Sample requests are optional batch quality checks and never trigger automatic bulk orders."
+        emptyTitle={t("No batch sample requests yet")}
+        emptyDescription={t("Sample requests are optional batch quality checks and never trigger automatic bulk orders.")}
       >
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           {samples.map((sample) => (
@@ -92,18 +94,18 @@ export function AgpSamplesPage() {
               <div className="flex flex-col gap-2">
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-mono text-mono-sm text-on-surface-muted">
-                    {sample.id} • Batch {sample.batchCode}
+                    {sample.id}{" " + t("• Batch") + " "}{sample.batchCode}
                   </span>
                   <AgpStatusBadge status={sample.status} />
                 </div>
                 <h2 className="font-title text-title-lg text-on-surface">
-                  {sample.cropName || 'Produce Batch Sample'}
+                  {sample.cropName || t("Produce Batch Sample")}
                 </h2>
                 {sample.note ? (
                   <p className="font-body text-body-md text-on-surface-muted">{sample.note}</p>
                 ) : null}
                 <span className="font-body text-label-sm text-on-surface-muted">
-                  Requested {agpFormatDateTime(sample.createdAt)}
+                  {t("Requested") + " "}{agpFormatDateTime(sample.createdAt)}
                 </span>
               </div>
 
@@ -116,7 +118,7 @@ export function AgpSamplesPage() {
                       onClick={() => handleStatusTransition(sample, 'accepted')}
                       className="min-h-[44px] px-4 rounded-md bg-accent text-on-accent font-label text-label-md"
                     >
-                      Accept Sample
+                      {t("Accept Sample")}
                     </button>
                     <button
                       type="button"
@@ -124,7 +126,7 @@ export function AgpSamplesPage() {
                       onClick={() => handleStatusTransition(sample, 'rejected')}
                       className="min-h-[44px] px-4 rounded-md border border-error/40 text-error font-label text-label-md"
                     >
-                      Decline
+                      {t("Decline")}
                     </button>
                   </>
                 ) : null}
@@ -136,7 +138,7 @@ export function AgpSamplesPage() {
                     onClick={() => handleStatusTransition(sample, 'sent')}
                     className="min-h-[44px] px-4 rounded-md bg-primary text-on-primary font-label text-label-md"
                   >
-                    Mark Sample Dispatched
+                    {t("Mark Sample Dispatched")}
                   </button>
                 ) : null}
 
@@ -148,7 +150,7 @@ export function AgpSamplesPage() {
                       onClick={() => handleStatusTransition(sample, 'approved')}
                       className="min-h-[44px] px-4 rounded-md bg-accent text-on-accent font-label text-label-md"
                     >
-                      Approve Sample
+                      {t("Approve Sample")}
                     </button>
                     <button
                       type="button"
@@ -156,7 +158,7 @@ export function AgpSamplesPage() {
                       onClick={() => handleStatusTransition(sample, 'rejected')}
                       className="min-h-[44px] px-4 rounded-md border border-error/40 text-error font-label text-label-md"
                     >
-                      Reject Sample
+                      {t("Reject Sample")}
                     </button>
                   </>
                 ) : null}
@@ -166,7 +168,7 @@ export function AgpSamplesPage() {
                     to="/app/marketplace"
                     className="min-h-[44px] px-4 rounded-md bg-primary text-on-primary font-label text-label-md inline-flex items-center"
                   >
-                    Order Batch in Marketplace →
+                    {t("Order Batch in Marketplace →")}
                   </Link>
                 ) : null}
               </div>

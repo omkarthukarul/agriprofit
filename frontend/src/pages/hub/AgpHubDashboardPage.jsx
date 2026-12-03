@@ -1,3 +1,4 @@
+import { useAgpTranslation } from '../../i18n/AgpI18n.jsx';
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Boxes, PackageCheck, Truck, Warehouse } from 'lucide-react';
@@ -12,6 +13,7 @@ import {
 import { agpFormatKg, agpFormatMoney } from '../../utils/agpFormatters.js';
 
 export function AgpHubDashboardPage() {
+  const { t } = useAgpTranslation();
   const { user, isDemoSession, logout, dataSource, setDataSource } = useAgpAuth();
 
   const [status, setStatus] = useState('loading');
@@ -53,8 +55,8 @@ export function AgpHubDashboardPage() {
   return (
     <AgpAppShell
       user={user}
-      pageTitle="Hub Manager Operations"
-      pageSubtitle={assignedHub?.name || 'Regional Aggregation Hub'}
+      pageTitle={t("Hub Manager Operations")}
+      pageSubtitle={assignedHub?.name || t("Regional Aggregation Hub")}
       dataSource={dataSource}
       onLogout={logout}
       headerAction={
@@ -62,7 +64,7 @@ export function AgpHubDashboardPage() {
           to="/app/hub/incoming"
           className="min-h-[44px] px-4 rounded-md bg-accent text-on-accent font-label text-label-lg inline-flex items-center gap-2"
         >
-          <span>Verify Incoming</span>
+          <span>{t("Verify Incoming")}</span>
           <ArrowRight className="w-4 h-4" aria-hidden="true" />
         </Link>
       }
@@ -75,13 +77,13 @@ export function AgpHubDashboardPage() {
                 <Warehouse className="w-6 h-6" aria-hidden="true" />
               </div>
               <div>
-                <span className="font-label text-label-sm text-accent uppercase">Assigned Hub</span>
+                <span className="font-label text-label-sm text-accent uppercase">{t("Assigned Hub")}</span>
                 <h2 className="font-headline text-headline-md text-on-primary">
                   {assignedHub.name}
                 </h2>
                 <p className="font-body text-body-md text-primary-container">
-                  {assignedHub.district}, {assignedHub.state} • Capacity{' '}
-                  {agpFormatKg(assignedHub.capacityKg)} • Handling Fee{' '}
+                  {assignedHub.district}, {assignedHub.state}{" " + t("• Capacity")}{' '}
+                  {agpFormatKg(assignedHub.capacityKg)}{" " + t("• Handling Fee")}{' '}
                   {agpFormatMoney(assignedHub.handlingFeePaise)}
                 </p>
               </div>
@@ -96,7 +98,7 @@ export function AgpHubDashboardPage() {
           >
             <div className="flex items-center justify-between">
               <span className="font-label text-label-md text-on-surface-muted">
-                Incoming First-Mile
+                {t("Incoming First-Mile")}
               </span>
               <Truck className="w-5 h-5 text-secondary" aria-hidden="true" />
             </div>
@@ -104,7 +106,7 @@ export function AgpHubDashboardPage() {
               {incoming.length}
             </p>
             <span className="font-label text-label-md text-secondary">
-              Verify arrival &amp; quality →
+              {t("Verify arrival & quality →")}
             </span>
           </Link>
 
@@ -114,7 +116,7 @@ export function AgpHubDashboardPage() {
           >
             <div className="flex items-center justify-between">
               <span className="font-label text-label-md text-on-surface-muted">
-                Hub Inventory Lots
+                {t("Hub Inventory Lots")}
               </span>
               <Boxes className="w-5 h-5 text-secondary" aria-hidden="true" />
             </div>
@@ -122,7 +124,7 @@ export function AgpHubDashboardPage() {
               {inventory.length}
             </p>
             <span className="font-label text-label-md text-secondary">
-              View received &amp; blocked →
+              {t("View received & blocked →")}
             </span>
           </Link>
 
@@ -132,7 +134,7 @@ export function AgpHubDashboardPage() {
           >
             <div className="flex items-center justify-between">
               <span className="font-label text-label-md text-on-surface-muted">
-                Ready for Last-Mile
+                {t("Ready for Last-Mile")}
               </span>
               <PackageCheck className="w-5 h-5 text-secondary" aria-hidden="true" />
             </div>
@@ -140,7 +142,7 @@ export function AgpHubDashboardPage() {
               {readyToDispatch.length}
             </p>
             <span className="font-label text-label-md text-secondary">
-              Dispatch outgoing jobs →
+              {t("Dispatch outgoing jobs →")}
             </span>
           </Link>
         </section>

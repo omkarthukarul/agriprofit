@@ -1,3 +1,4 @@
+import { useAgpTranslation } from '../../i18n/AgpI18n.jsx';
 import { useCallback, useEffect, useState } from 'react';
 import { AgpAppShell } from '../../layouts/AgpAppShell.jsx';
 import { AgpDataState } from '../../components/AgpDataState.jsx';
@@ -12,6 +13,7 @@ import {
 } from '../../services/agpPlatformService.js';
 
 export function AgpDeliveryMyJobsPage() {
+  const { t } = useAgpTranslation();
   const { user, isDemoSession, logout, dataSource, setDataSource } = useAgpAuth();
 
   const [status, setStatus] = useState('loading');
@@ -72,8 +74,8 @@ export function AgpDeliveryMyJobsPage() {
   return (
     <AgpAppShell
       user={user}
-      pageTitle="My Assigned Jobs"
-      pageSubtitle="Update pickup and delivery completion milestones"
+      pageTitle={t("My Assigned Jobs")}
+      pageSubtitle={t("Update pickup and delivery completion milestones")}
       dataSource={dataSource}
       onLogout={logout}
     >
@@ -87,8 +89,8 @@ export function AgpDeliveryMyJobsPage() {
         status={status === 'success' && jobs.length === 0 ? 'empty' : status}
         error={error}
         onRetry={loadMyJobs}
-        emptyTitle="No accepted jobs yet"
-        emptyDescription="Accept an available transport job to track farm pickup and delivery milestones."
+        emptyTitle={t("No accepted jobs yet")}
+        emptyDescription={t("Accept an available transport job to track farm pickup and delivery milestones.")}
       >
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {jobs.map((job) => (
@@ -104,7 +106,7 @@ export function AgpDeliveryMyJobsPage() {
                   onClick={() => handleOpenRating(job)}
                   className="min-h-[44px] rounded-md border border-primary text-primary hover:bg-primary-container/40 font-label text-label-md"
                 >
-                  Rate Farmer / Buyer (if order completed)
+                  {t("Rate Farmer / Buyer (if order completed)")}
                 </button>
               ) : null}
             </div>

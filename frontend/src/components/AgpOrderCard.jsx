@@ -1,3 +1,4 @@
+import { useAgpTranslation } from '../i18n/AgpI18n.jsx';
 import { MapPin, Route, ShieldCheck } from 'lucide-react';
 import {
   agpFormatDateTime,
@@ -26,6 +27,7 @@ export function AgpOrderCard({
   onRateParticipant,
   busyAction = null,
 }) {
+  const { t } = useAgpTranslation();
   if (!order) return null;
 
   const jobs = Array.isArray(order.jobs) ? order.jobs : [];
@@ -46,23 +48,23 @@ export function AgpOrderCard({
             ) : null}
             <AgpStatusBadge status={order.status} />
             {order.settlementStatus === 'simulated' ? (
-              <AgpStatusBadge status="simulated" label="Settlement Simulated" />
+              <AgpStatusBadge status="simulated" label={t("Settlement Simulated")} />
             ) : null}
           </div>
           <h3 className="font-title text-title-lg text-on-surface mt-1.5">
-            {agpFormatKg(order.quantityKg)} {order.cropName || 'Produce Lot'}
+            {agpFormatKg(order.quantityKg)} {order.cropName || t("Produce Lot")}
           </h3>
           <p className="font-body text-body-md text-on-surface-muted inline-flex items-center gap-1 mt-0.5">
             <MapPin className="w-3.5 h-3.5 text-secondary shrink-0" aria-hidden="true" />
             <span>
-              Destination: {order.destination?.label || order.destination?.district},{' '}
+              {t("Destination:") + " "}{order.destination?.label || order.destination?.district},{' '}
               {order.destination?.state}
             </span>
           </p>
         </div>
 
         <div className="text-left sm:text-right">
-          <span className="font-label text-label-sm text-on-surface-muted block">Order Total</span>
+          <span className="font-label text-label-sm text-on-surface-muted block">{t("Order Total")}</span>
           <span className="font-headline text-headline-md text-primary agp-tabular">
             {agpFormatMoney(order.totalPaise)}
           </span>
@@ -80,7 +82,7 @@ export function AgpOrderCard({
             onClick={() => onViewProfile?.(order.farmer)}
             className="px-3 py-1.5 rounded-md bg-surface border border-outline hover:bg-surface-subtle text-left"
           >
-            <span className="text-label-sm text-on-surface-muted block">Farmer</span>
+            <span className="text-label-sm text-on-surface-muted block">{t("Farmer")}</span>
             <span className="font-label text-label-md text-on-surface">
               {order.farmer.displayName} ({order.farmer.district})
             </span>
@@ -94,7 +96,7 @@ export function AgpOrderCard({
             className="px-3 py-1.5 rounded-md bg-surface border border-outline hover:bg-surface-subtle text-left"
           >
             <span className="text-label-sm text-on-surface-muted block">
-              Buyer ({order.buyerRole === 'government' ? 'Government' : 'Wholesaler'})
+              {t("Buyer (")}{order.buyerRole === 'government' ? t("Government") : t("Wholesaler")})
             </span>
             <span className="font-label text-label-md text-on-surface">
               {order.buyer.displayName} ({order.buyer.district})
@@ -103,6 +105,14 @@ export function AgpOrderCard({
         ) : null}
       </div>
 
+      {order.hubInspection?.status === 'rejected' ? (
+        <div role="status" className="rounded-md border border-error/40 p-3 text-error">
+          <p>{t("Shipment on hold after hub inspection.")}</p>
+          <p>{t("Received quantity:") + " "}{agpFormatKg(order.hubInspection.receivedKg)}</p>
+          {order.hubInspection.inspectionNote ? <p>{order.hubInspection.inspectionNote}</p> : null}
+        </div>
+      ) : null}
+
       {/* Route quote */}
       {routeQuote ? (
         <div className="p-3.5 rounded-md bg-surface border border-outline flex flex-wrap items-center justify-between gap-3">
@@ -110,17 +120,22 @@ export function AgpOrderCard({
             <Route className="w-4 h-4 text-secondary shrink-0" aria-hidden="true" />
             <div>
               <span className="font-label text-label-md text-on-surface block">
-                {routeQuote.routeType === 'hub' ? 'Hub-Consolidated Route' : 'Direct Route'} •{' '}
-                {routeQuote.distanceKm} km • ETA {agpMinutesToEta(routeQuote.estimatedMinutes)}
+                {routeQuote.routeType === 'hub' ? t("Hub-Consolidated Route") : t("Direct Route")} •{' '}
+                {routeQuote.distanceKm}{" " + t("km • ETA") + " "}{agpMinutesToEta(routeQuote.estimatedMinutes)}
               </span>
+              {routeQuote.distanceSource === 'openrouteservice' ? (
+                <p className="text-label-sm text-on-surface-muted">
+                  {t("Road estimate between district headquarters • © openrouteservice.org by HeiGIT · © OpenStreetMap contributors")}
+                </p>
+              ) : null}
               <span className="font-body text-label-sm text-on-surface-muted agp-tabular">
-                Est. logistics: {agpFormatMoney(routeQuote.totalCostPaise)} (Transport{' '}
-                {agpFormatMoney(routeQuote.transportPaise)} + Handling{' '}
+                {t("Est. logistics:") + " "}{agpFormatMoney(routeQuote.totalCostPaise)}{" " + t("(Transport")}{' '}
+                {agpFormatMoney(routeQuote.transportPaise)}{" " + t("+ Handling")}{' '}
                 {agpFormatMoney(routeQuote.handlingPaise)})
               </span>
             </div>
           </div>
-          {routeQuote.isSimulated ? <AgpSourceBadge isSimulated source="Estimate" /> : null}
+          {routeQuote.isSimulated ? <AgpSourceBadge isSimulated source={t("Estimate")} /> : null}
         </div>
       ) : null}
 
@@ -128,7 +143,7 @@ export function AgpOrderCard({
       {jobs.length > 0 ? (
         <div className="flex flex-col gap-2">
           <span className="font-label text-label-sm text-on-surface-muted uppercase">
-            Delivery Legs
+            {t("Delivery Legs")}
           </span>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             {jobs.map((job) => (
@@ -155,7 +170,7 @@ export function AgpOrderCard({
       {/* Actions & Reviews */}
       <footer className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-outline">
         <span className="font-body text-label-sm text-on-surface-muted">
-          Updated {agpFormatDateTime(order.updatedAt || order.createdAt)}
+          {t("Updated") + " "}{agpFormatDateTime(order.updatedAt || order.createdAt)}
         </span>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -170,7 +185,7 @@ export function AgpOrderCard({
                 onClick={() => onAction?.(order, action)}
                 className={`min-h-[44px] px-4 rounded-md font-label text-label-md transition-colors duration-state-change disabled:opacity-50 ${cfg.style}`}
               >
-                {busyAction === `${order.id}:${action}` ? 'Updating...' : cfg.label}
+                {busyAction === `${order.id}:${action}` ? t("Updating...") : cfg.label}
               </button>
             );
           })}
@@ -182,7 +197,7 @@ export function AgpOrderCard({
               className="min-h-[44px] px-4 rounded-md border border-primary text-primary hover:bg-primary-container/40 font-label text-label-md inline-flex items-center gap-1.5"
             >
               <ShieldCheck className="w-4 h-4" aria-hidden="true" />
-              <span>Rate Participants</span>
+              <span>{t("Rate Participants")}</span>
             </button>
           ) : null}
         </div>

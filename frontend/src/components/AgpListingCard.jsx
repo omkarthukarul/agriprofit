@@ -1,3 +1,5 @@
+import { AgpPublicText } from '../i18n/AgpPublicText.jsx';
+import { useAgpTranslation } from '../i18n/AgpI18n.jsx';
 import { MapPin, User } from 'lucide-react';
 import {
   agpFormatKg,
@@ -19,6 +21,7 @@ export function AgpListingCard({
   onOptimize,
   onViewFarmer,
 }) {
+  const { t } = useAgpTranslation();
   if (!listing) return null;
 
   const farmer = farmerProfile || listing.farmer;
@@ -38,7 +41,7 @@ export function AgpListingCard({
         <div className="relative">
           <img
             src={imgSrc}
-            alt={`${listing.cropName} from ${listing.district}`}
+            alt={t("{arg0} from {arg1}", { arg0: listing.cropName, arg1: listing.district })}
             className="w-full h-44 object-cover bg-surface"
             loading="lazy"
             onError={(e) => {
@@ -57,7 +60,7 @@ export function AgpListingCard({
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
               <h3 className="font-title text-title-lg text-on-surface truncate">
-                {listing.cropName}
+                <AgpPublicText text={listing.cropName} />
               </h3>
               <p className="font-body text-body-md text-on-surface-muted flex items-center gap-1 mt-0.5">
                 <MapPin className="w-3.5 h-3.5 text-secondary shrink-0" aria-hidden="true" />
@@ -88,7 +91,7 @@ export function AgpListingCard({
                 ) : (
                   <>
                     <User className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                    <span>View farmer profile</span>
+                    <span>{t("View farmer profile")}</span>
                   </>
                 )}
               </button>
@@ -101,7 +104,7 @@ export function AgpListingCard({
           <div className="grid grid-cols-2 gap-3 pt-3 border-t border-outline">
             <div>
               <span className="font-label text-label-sm text-on-surface-muted block">
-                Bulk Price
+                {t("Bulk Price")}
               </span>
               <span className="font-headline text-headline-md text-primary agp-tabular">
                 {agpFormatMoney(listing.pricePerKgPaise)} / kg
@@ -109,7 +112,7 @@ export function AgpListingCard({
             </div>
             <div>
               <span className="font-label text-label-sm text-on-surface-muted block">
-                Available Stock
+                {t("Available Stock")}
               </span>
               <span className="font-title text-title-md text-on-surface agp-tabular">
                 {agpFormatKg(listing.availableKg)}
@@ -127,7 +130,7 @@ export function AgpListingCard({
             onClick={() => onOrder(listing)}
             className="w-full min-h-[44px] px-3 whitespace-nowrap rounded-md bg-primary text-on-primary font-label text-label-md hover:bg-secondary disabled:opacity-50"
           >
-            {isAvailable ? 'Place Bulk Order' : 'Out of Stock'}
+            {isAvailable ? t("Place Bulk Order") : t("Out of Stock")}
           </button>
         ) : null}
 
@@ -140,7 +143,7 @@ export function AgpListingCard({
                 onClick={() => onSample(listing)}
                 className="flex-1 min-h-[44px] px-3 whitespace-nowrap rounded-md border border-outline text-on-surface font-label text-label-md hover:bg-surface-subtle disabled:opacity-50"
               >
-                Request Sample
+                {t("Request Sample")}
               </button>
             ) : null}
 
@@ -150,7 +153,7 @@ export function AgpListingCard({
                 onClick={() => onOptimize(listing)}
                 className="flex-1 min-h-[44px] px-3 whitespace-nowrap rounded-md bg-accent text-on-accent font-label text-label-md hover:bg-accent-container"
               >
-                Optimize Profit
+                {t("Optimize Profit")}
               </button>
             ) : null}
 
@@ -160,7 +163,7 @@ export function AgpListingCard({
                 onClick={() => onView(listing)}
                 className="min-h-[44px] px-3.5 whitespace-nowrap rounded-md border border-outline text-on-surface font-label text-label-md hover:bg-surface-subtle"
               >
-                Details
+                {t("Details")}
               </button>
             ) : null}
           </div>

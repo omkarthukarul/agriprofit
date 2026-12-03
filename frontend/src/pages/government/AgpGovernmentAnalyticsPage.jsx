@@ -1,3 +1,4 @@
+import { useAgpTranslation } from '../../i18n/AgpI18n.jsx';
 import { useCallback, useEffect, useState } from 'react';
 import { BarChart3 } from 'lucide-react';
 import { AgpAppShell } from '../../layouts/AgpAppShell.jsx';
@@ -8,6 +9,7 @@ import { agpGetGovernmentAnalytics } from '../../services/agpPlatformService.js'
 import { agpFormatKg, agpFormatMoney } from '../../utils/agpFormatters.js';
 
 export function AgpGovernmentAnalyticsPage() {
+  const { t } = useAgpTranslation();
   const { user, isDemoSession, logout, dataSource, setDataSource } = useAgpAuth();
 
   const [status, setStatus] = useState('loading');
@@ -44,13 +46,13 @@ export function AgpGovernmentAnalyticsPage() {
   return (
     <AgpAppShell
       user={user}
-      pageTitle="Government Trade Analytics"
-      pageSubtitle="Aggregated exclusively from completed B2B & B2G orders"
+      pageTitle={t("Government Trade Analytics")}
+      pageSubtitle={t("Aggregated exclusively from completed B2B & B2G orders")}
       dataSource={dataSource}
       onLogout={logout}
       headerAction={
         <AgpSourceBadge
-          source={dataSource === 'demo-mock' ? 'demo-mock' : 'Aggregate Engine'}
+          source={dataSource === 'demo-mock' ? 'demo-mock' : t("Aggregate Engine")}
           isSimulated={Boolean(analytics?.isSimulated) || dataSource === 'demo-mock'}
         />
       }
@@ -61,7 +63,7 @@ export function AgpGovernmentAnalyticsPage() {
             <section className="grid grid-cols-2 lg:grid-cols-4 gap-4">
               <article className="bg-surface-card border border-outline rounded-lg p-5 shadow-card">
                 <span className="font-label text-label-md text-on-surface-muted block">
-                  Completed Orders
+                  {t("Completed Orders")}
                 </span>
                 <span className="font-headline text-headline-lg text-on-surface agp-tabular mt-1 block">
                   {analytics.completedOrders}
@@ -70,7 +72,7 @@ export function AgpGovernmentAnalyticsPage() {
 
               <article className="bg-surface-card border border-outline rounded-lg p-5 shadow-card">
                 <span className="font-label text-label-md text-on-surface-muted block">
-                  Completed Volume
+                  {t("Completed Volume")}
                 </span>
                 <span className="font-headline text-headline-lg text-on-surface agp-tabular mt-1 block">
                   {agpFormatKg(analytics.totalVolumeKg)}
@@ -79,7 +81,7 @@ export function AgpGovernmentAnalyticsPage() {
 
               <article className="bg-surface-card border border-outline rounded-lg p-5 shadow-card">
                 <span className="font-label text-label-md text-on-surface-muted block">
-                  Total Trade Value
+                  {t("Total Trade Value")}
                 </span>
                 <span className="font-headline text-headline-lg text-primary agp-tabular mt-1 block">
                   {agpFormatMoney(analytics.totalTradePaise)}
@@ -88,7 +90,7 @@ export function AgpGovernmentAnalyticsPage() {
 
               <article className="bg-primary text-on-primary rounded-lg p-5 shadow-card">
                 <span className="font-label text-label-md text-primary-container block">
-                  Gov Procurement Spend
+                  {t("Gov Procurement Spend")}
                 </span>
                 <span className="font-headline text-headline-lg text-accent agp-tabular mt-1 block">
                   {agpFormatMoney(analytics.procurementPaise)}
@@ -101,12 +103,12 @@ export function AgpGovernmentAnalyticsPage() {
                 <div className="flex items-center gap-2">
                   <BarChart3 className="w-5 h-5 text-secondary" aria-hidden="true" />
                   <h2 className="font-title text-title-lg text-on-surface">
-                    Completed Trade by Crop
+                    {t("Completed Trade by Crop")}
                   </h2>
                 </div>
                 {(analytics.byCrop || []).length === 0 ? (
                   <p className="font-body text-body-md text-on-surface-muted">
-                    No completed orders recorded yet.
+                    {t("No completed orders recorded yet.")}
                   </p>
                 ) : (
                   <div className="flex flex-col gap-3">
@@ -137,12 +139,12 @@ export function AgpGovernmentAnalyticsPage() {
                 <div className="flex items-center gap-2">
                   <BarChart3 className="w-5 h-5 text-secondary" aria-hidden="true" />
                   <h2 className="font-title text-title-lg text-on-surface">
-                    Completed Trade by District
+                    {t("Completed Trade by District")}
                   </h2>
                 </div>
                 {(analytics.byDistrict || []).length === 0 ? (
                   <p className="font-body text-body-md text-on-surface-muted">
-                    No completed district volume recorded yet.
+                    {t("No completed district volume recorded yet.")}
                   </p>
                 ) : (
                   <div className="flex flex-col gap-3">

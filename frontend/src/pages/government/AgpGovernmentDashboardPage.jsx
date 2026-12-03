@@ -1,3 +1,4 @@
+import { useAgpTranslation } from '../../i18n/AgpI18n.jsx';
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { BarChart3, ClipboardList, Landmark, Store } from 'lucide-react';
@@ -12,6 +13,7 @@ import {
 import { agpFormatDate, agpFormatKg, agpFormatMoney } from '../../utils/agpFormatters.js';
 
 export function AgpGovernmentDashboardPage() {
+  const { t } = useAgpTranslation();
   const { user, isDemoSession, logout, dataSource, setDataSource } = useAgpAuth();
 
   const [status, setStatus] = useState('loading');
@@ -48,8 +50,8 @@ export function AgpGovernmentDashboardPage() {
   return (
     <AgpAppShell
       user={user}
-      pageTitle="Government Procurement Portal"
-      pageSubtitle={user?.profile?.organizationName || 'Institutional Buyer'}
+      pageTitle={t("Government Procurement Portal")}
+      pageSubtitle={user?.profile?.organizationName || t("Institutional Buyer")}
       dataSource={dataSource}
       onLogout={logout}
       headerAction={
@@ -58,7 +60,7 @@ export function AgpGovernmentDashboardPage() {
           className="min-h-[44px] px-4 rounded-md bg-accent text-on-accent font-label text-label-lg hover:bg-accent-container inline-flex items-center gap-2"
         >
           <Store className="w-5 h-5" aria-hidden="true" />
-          <span>Browse Marketplace</span>
+          <span>{t("Browse Marketplace")}</span>
         </Link>
       }
     >
@@ -70,7 +72,7 @@ export function AgpGovernmentDashboardPage() {
           >
             <div className="flex items-center justify-between">
               <span className="font-label text-label-md text-on-surface-muted">
-                Open Requirements
+                {t("Open Requirements")}
               </span>
               <Landmark className="w-5 h-5 text-secondary" aria-hidden="true" />
             </div>
@@ -78,7 +80,7 @@ export function AgpGovernmentDashboardPage() {
               {requirements.filter((r) => r.status === 'open').length}
             </p>
             <span className="font-label text-label-md text-secondary">
-              Publish &amp; manage requirements →
+              {t("Publish & manage requirements →")}
             </span>
           </Link>
 
@@ -88,7 +90,7 @@ export function AgpGovernmentDashboardPage() {
           >
             <div className="flex items-center justify-between">
               <span className="font-label text-label-md text-on-surface-muted">
-                Procurement Spend
+                {t("Procurement Spend")}
               </span>
               <ClipboardList className="w-5 h-5 text-secondary" aria-hidden="true" />
             </div>
@@ -96,7 +98,7 @@ export function AgpGovernmentDashboardPage() {
               {agpFormatMoney(totalCommitted)}
             </p>
             <span className="font-label text-label-md text-secondary">
-              {orders.length} institutional orders →
+              {orders.length}{" " + t("institutional orders →")}
             </span>
           </Link>
 
@@ -106,13 +108,13 @@ export function AgpGovernmentDashboardPage() {
           >
             <div className="flex items-center justify-between">
               <span className="font-label text-label-md text-primary-container">
-                Aggregate Analytics
+                {t("Aggregate Analytics")}
               </span>
               <BarChart3 className="w-5 h-5 text-accent" aria-hidden="true" />
             </div>
-            <p className="font-headline text-headline-lg text-accent">View Insights</p>
+            <p className="font-headline text-headline-lg text-accent">{t("View Insights")}</p>
             <span className="font-body text-body-md text-primary-container">
-              Volume &amp; trade by crop and district →
+              {t("Volume & trade by crop and district →")}
             </span>
           </Link>
         </section>
@@ -120,18 +122,18 @@ export function AgpGovernmentDashboardPage() {
         <section className="bg-surface-card border border-outline rounded-lg p-6 shadow-card flex flex-col gap-4">
           <div className="flex items-center justify-between">
             <h2 className="font-title text-title-lg text-on-surface">
-              Active Procurement Requirements
+              {t("Active Procurement Requirements")}
             </h2>
             <Link
               to="/app/government/procurement"
               className="font-label text-label-lg text-secondary hover:underline"
             >
-              Manage all →
+              {t("Manage all →")}
             </Link>
           </div>
           {requirements.length === 0 ? (
             <p className="font-body text-body-md text-on-surface-muted">
-              No procurement requirements published yet.
+              {t("No procurement requirements published yet.")}
             </p>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -145,7 +147,7 @@ export function AgpGovernmentDashboardPage() {
                       {req.cropName} ({agpFormatKg(req.quantityKg)})
                     </span>
                     <span className="font-body text-label-sm text-on-surface-muted">
-                      {req.district} • Deadline {agpFormatDate(req.deadline)}
+                      {req.district}{" " + t("• Deadline") + " "}{agpFormatDate(req.deadline)}
                     </span>
                   </div>
                   <AgpStatusBadge status={req.status} />

@@ -1,3 +1,5 @@
+import { AgpPublicText } from '../../i18n/AgpPublicText.jsx';
+import { useAgpTranslation } from '../../i18n/AgpI18n.jsx';
 import { useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Calculator } from 'lucide-react';
@@ -20,6 +22,7 @@ import {
 } from '../../utils/agpFormatters.js';
 
 export function AgpFarmerProfitPage() {
+  const { t } = useAgpTranslation();
   const [searchParams] = useSearchParams();
   const initialListingId = searchParams.get('listingId');
   const { user, isDemoSession, logout, dataSource, setDataSource } = useAgpAuth();
@@ -31,7 +34,7 @@ export function AgpFarmerProfitPage() {
 
   const [selectedListingId, setSelectedListingId] = useState(initialListingId || '');
   const [quantityKg, setQuantityKg] = useState('1000');
-  const [destinationDistrict, setDestinationDistrict] = useState('Pune');
+  const [destinationDistrict, setDestinationDistrict] = useState('');
 
   const [optResult, setOptResult] = useState(null);
   const [selectedOptionId, setSelectedOptionId] = useState(null);
@@ -41,6 +44,8 @@ export function AgpFarmerProfitPage() {
     async (listingId, qty, dest) => {
       if (!listingId) return;
       setIsCalculating(true);
+      setError(null);
+      setOptResult(null);
       try {
         const res = dest
           ? await agpRunRouteOptimizer(
@@ -66,7 +71,7 @@ export function AgpFarmerProfitPage() {
         setIsCalculating(false);
       }
     },
-    [isDemoSession],
+    [isDemoSession, setDataSource],
   );
 
   const loadInitial = useCallback(async () => {
@@ -74,7 +79,7 @@ export function AgpFarmerProfitPage() {
     setError(null);
     try {
       const [listingsRes, mandiRes] = await Promise.all([
-        agpGetListings({}, { isDemoSession }),
+        agpGetListings({ mine: true, limit: 50 }, { isDemoSession }),
         agpGetMandiPrices({}, { isDemoSession }),
       ]);
       const list = listingsRes.data || [];
@@ -84,18 +89,17 @@ export function AgpFarmerProfitPage() {
 
       const chosen =
         list.find((l) => l.id === initialListingId) ||
-        list.find((l) => l.farmerId === user?.id) ||
         list[0];
       if (chosen) {
         setSelectedListingId(chosen.id);
-        await runCalculation(chosen.id, 1000, destinationDistrict);
+        await runCalculation(chosen.id, 1000, '');
       }
       setStatus('success');
     } catch (err) {
       setError(err);
       setStatus('error');
     }
-  }, [initialListingId, isDemoSession, user?.id, destinationDistrict, runCalculation, setDataSource]);
+  }, [initialListingId, isDemoSession, runCalculation, setDataSource]);
 
   useEffect(() => {
     loadInitial();
@@ -111,11 +115,11 @@ export function AgpFarmerProfitPage() {
   return (
     <AgpAppShell
       user={user}
-      pageTitle="Farmer Profit Optimizer"
-      pageSubtitle="Compare direct mandi vs hub-consolidated net proceeds"
+      pageTitle={t("Farmer Profit Optimizer")}
+      pageSubtitle={t("Compare direct mandi vs hub-consolidated net proceeds")}
       dataSource={dataSource}
       onLogout={logout}
-      headerAction={<AgpSourceBadge source="Optimizer Engine" isSimulated />}
+      headerAction={<AgpSourceBadge source={t("Logistics cost estimate")} isSimulated />}
     >
       <AgpDataState status={status} error={error} onRetry={loadInitial}>
         {/* Lot Selector & Parameters Bar */}
@@ -137,7 +141,7 @@ export function AgpFarmerProfitPage() {
             ) : null}
             <label className="flex-1 flex flex-col gap-1 min-w-0">
               <span className="font-label text-label-sm text-on-surface-muted uppercase">
-                Selected Crop Lot
+                {t("Selected Crop Lot")}
               </span>
               <select
                 value={selectedListingId}
@@ -155,10 +159,11 @@ export function AgpFarmerProfitPage() {
           </div>
 
           <label className="lg:col-span-2 flex flex-col gap-1">
-            <span className="font-label text-label-sm text-on-surface-muted">Quantity (kg)</span>
+            <span className="font-label text-label-sm text-on-surface-muted">{t("Quantity (kg)")}</span>
             <input
               type="number"
               min="1"
+              required
               step="1"
               value={quantityKg}
               onChange={(e) => setQuantityKg(e.target.value)}
@@ -168,17 +173,18 @@ export function AgpFarmerProfitPage() {
 
           <label className="lg:col-span-3 flex flex-col gap-1">
             <span className="font-label text-label-sm text-on-surface-muted">
-              Target Destination
+              {t("Target Destination")}
             </span>
             <select
               value={destinationDistrict}
               onChange={(e) => setDestinationDistrict(e.target.value)}
               className="min-h-[44px] rounded-md border border-outline bg-surface px-3 py-2 font-label text-label-md"
             >
-              <option value="Pune">Pune (APMC Market Yard)</option>
-              <option value="Mumbai">Mumbai (Vashi Wholesale)</option>
-              <option value="Nashik">Nashik (Local Mandi)</option>
-              <option value="Nagpur">Nagpur (Central Hub)</option>
+              <option value="">{t("Compare mandi and marketplace prices")}</option>
+              <option value="Pune">{t("Pune (APMC Market Yard)")}</option>
+              <option value="Mumbai">{t("Mumbai (Vashi Wholesale)")}</option>
+              <option value="Nashik">{t("Nashik (Local Mandi)")}</option>
+              <option value="Nagpur">{t("Nagpur (Central Hub)")}</option>
             </select>
           </label>
 
@@ -189,11 +195,12 @@ export function AgpFarmerProfitPage() {
               className="min-h-[44px] w-full rounded-md bg-accent text-on-accent font-label text-label-lg hover:bg-accent-container disabled:opacity-50 inline-flex items-center justify-center gap-2"
             >
               <Calculator className="w-4 h-4" aria-hidden="true" />
-              <span>{isCalculating ? 'Calculating...' : 'Optimize'}</span>
+              <span>{isCalculating ? t("Calculating...") : t("Optimize")}</span>
             </button>
           </div>
         </form>
 
+        {error && status === 'success' ? <p role="alert" className="text-error">{error.message}</p> : null}
         {optResult ? (
           <AgpProfitComparison
             options={optResult.options}
@@ -208,30 +215,32 @@ export function AgpFarmerProfitPage() {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h3 className="font-title text-title-lg text-on-surface">
-                Mandi Reference Benchmarks
+                {t("Mandi Reference Benchmarks")}
               </h3>
               <p className="font-body text-body-md text-on-surface-muted">
-                No sale execution is implied by a quote; final route is verified on order confirm.
+                {t("No sale execution is implied by a quote; final route is verified on order confirm.")}
               </p>
             </div>
-            <AgpSourceBadge source="e-NAM Ref (Demo)" isSimulated />
+            {mandiPrices.some((price) => price.isSimulated) ? <AgpSourceBadge source={t("Demo reference prices")} isSimulated /> : null}
           </div>
 
+          {mandiPrices.length === 0 ? <p className="text-on-surface-muted">{t("No market observations are available.")}</p> : null}
           <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="border-b border-outline text-label-md text-on-surface-muted">
-                  <th className="py-2.5 pr-4">Crop</th>
-                  <th className="py-2.5 pr-4">Market</th>
-                  <th className="py-2.5 pr-4">Location</th>
-                  <th className="py-2.5 pr-4">Benchmark Price</th>
-                  <th className="py-2.5">Observed</th>
+                  <th className="py-2.5 pr-4">{t("Crop")}</th>
+                  <th className="py-2.5 pr-4">{t("Market")}</th>
+                  <th className="py-2.5 pr-4">{t("Location")}</th>
+                  <th className="py-2.5 pr-4">{t("Benchmark Price")}</th>
+                  <th className="py-2.5 pr-4">{t("Observed")}</th>
+                  <th className="py-2.5">{t("Source")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-outline text-body-md">
                 {mandiPrices.map((mp) => (
                   <tr key={mp.id}>
-                    <td className="py-3 pr-4 font-label">{mp.cropName}</td>
+                    <td className="py-3 pr-4 font-label"><AgpPublicText text={mp.cropName} /></td>
                     <td className="py-3 pr-4">{mp.marketName}</td>
                     <td className="py-3 pr-4 text-on-surface-muted">
                       {mp.district}, {mp.state}
@@ -239,7 +248,8 @@ export function AgpFarmerProfitPage() {
                     <td className="py-3 pr-4 font-label text-primary agp-tabular">
                       {agpFormatMoney(mp.pricePerKgPaise, { decimals: true })} / kg
                     </td>
-                    <td className="py-3 text-on-surface-muted">{agpFormatDate(mp.observedAt)}</td>
+                    <td className="py-3 pr-4 text-on-surface-muted">{agpFormatDate(mp.observedAt)}</td>
+                    <td className="py-3"><AgpSourceBadge source={mp.source} sourceUrl={mp.sourceUrl} isStale={mp.isStale} isSimulated={mp.isSimulated} /></td>
                   </tr>
                 ))}
               </tbody>
@@ -254,10 +264,11 @@ export function AgpFarmerProfitPage() {
               >
                 <div>
                   <span className="font-title text-title-md text-on-surface block">
-                    {mp.cropName}
+                    <AgpPublicText text={mp.cropName} />
                   </span>
                   <span className="font-body text-label-sm text-on-surface-muted">
                     {mp.marketName} • {agpFormatDate(mp.observedAt)}
+                    <span className="block mt-1"><AgpSourceBadge source={mp.source} sourceUrl={mp.sourceUrl} isStale={mp.isStale} isSimulated={mp.isSimulated} /></span>
                   </span>
                 </div>
                 <span className="font-headline text-title-lg text-primary agp-tabular">

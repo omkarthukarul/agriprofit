@@ -1,3 +1,4 @@
+import { useAgpTranslation } from '../i18n/AgpI18n.jsx';
 import { useEffect, useState } from 'react';
 import { Save } from 'lucide-react';
 import { agpRoleLabel } from '../utils/agpFormatters.js';
@@ -7,6 +8,7 @@ import { agpRoleLabel } from '../utils/agpFormatters.js';
  * Prevents editing email or role; omits empty optional strings to satisfy backend Zod rules.
  */
 export function AgpProfileForm({ user, onSubmit, isSaving = false, errors = null }) {
+  const { t } = useAgpTranslation();
   const [displayName, setDisplayName] = useState('');
   const [phone, setPhone] = useState('');
   const [district, setDistrict] = useState('');
@@ -104,13 +106,13 @@ export function AgpProfileForm({ user, onSubmit, isSaving = false, errors = null
     >
       <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-outline">
         <div>
-          <h2 className="font-headline text-headline-md text-on-surface">Edit Profile Details</h2>
+          <h2 className="font-headline text-headline-md text-on-surface">{t("Edit Profile Details")}</h2>
           <p className="font-body text-body-md text-on-surface-muted">
-            Public identity and private operational details for {agpRoleLabel(user.role)}
+            {t("Public identity and private operational details for") + " "}{agpRoleLabel(user.role)}
           </p>
         </div>
         <span className="px-3 py-1 rounded-full bg-surface border border-outline font-label text-label-md text-on-surface-muted">
-          Role Locked: {agpRoleLabel(user.role)}
+          {t("Role Locked:") + " "}{agpRoleLabel(user.role)}
         </span>
       </div>
 
@@ -122,7 +124,7 @@ export function AgpProfileForm({ user, onSubmit, isSaving = false, errors = null
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <label className="flex flex-col gap-1.5">
-          <span className="font-label text-label-md text-on-surface">Email (read-only)</span>
+          <span className="font-label text-label-md text-on-surface">{t("Email (read-only)")}</span>
           <input
             type="email"
             value={user.email || ''}
@@ -132,7 +134,7 @@ export function AgpProfileForm({ user, onSubmit, isSaving = false, errors = null
         </label>
 
         <label className="flex flex-col gap-1.5">
-          <span className="font-label text-label-md text-on-surface">Display Name *</span>
+          <span className="font-label text-label-md text-on-surface">{t("Display Name *")}</span>
           <input
             type="text"
             required
@@ -148,7 +150,7 @@ export function AgpProfileForm({ user, onSubmit, isSaving = false, errors = null
         </label>
 
         <label className="flex flex-col gap-1.5">
-          <span className="font-label text-label-md text-on-surface">District *</span>
+          <span className="font-label text-label-md text-on-surface">{t("District *")}</span>
           <input
             type="text"
             required
@@ -163,7 +165,7 @@ export function AgpProfileForm({ user, onSubmit, isSaving = false, errors = null
         </label>
 
         <label className="flex flex-col gap-1.5">
-          <span className="font-label text-label-md text-on-surface">State *</span>
+          <span className="font-label text-label-md text-on-surface">{t("State *")}</span>
           <input
             type="text"
             required
@@ -178,7 +180,7 @@ export function AgpProfileForm({ user, onSubmit, isSaving = false, errors = null
         </label>
 
         <label className="flex flex-col gap-1.5">
-          <span className="font-label text-label-md text-on-surface">Phone (Private)</span>
+          <span className="font-label text-label-md text-on-surface">{t("Phone (Private)")}</span>
           <input
             type="tel"
             value={phone}
@@ -192,7 +194,7 @@ export function AgpProfileForm({ user, onSubmit, isSaving = false, errors = null
         </label>
 
         <label className="flex flex-col gap-1.5">
-          <span className="font-label text-label-md text-on-surface">Avatar URL (Optional)</span>
+          <span className="font-label text-label-md text-on-surface">{t("Avatar URL (Optional)")}</span>
           <input
             type="url"
             value={avatarUrl}
@@ -206,7 +208,7 @@ export function AgpProfileForm({ user, onSubmit, isSaving = false, errors = null
         </label>
 
         <label className="sm:col-span-2 flex flex-col gap-1.5">
-          <span className="font-label text-label-md text-on-surface">Bio / Business Summary</span>
+          <span className="font-label text-label-md text-on-surface">{t("Bio / Business Summary")}</span>
           <textarea
             rows={2}
             maxLength={500}
@@ -225,17 +227,17 @@ export function AgpProfileForm({ user, onSubmit, isSaving = false, errors = null
         {user.role === 'farmer' ? (
           <>
             <label className="flex flex-col gap-1.5">
-              <span className="font-label text-label-md text-on-surface">Farm Name</span>
+              <span className="font-label text-label-md text-on-surface">{t("Farm Name")}</span>
               <input
                 type="text"
                 value={farmName}
                 onChange={(e) => setFarmName(e.target.value)}
-                placeholder="e.g. Patil Farms"
+                placeholder={t("e.g. Patil Farms")}
                 className="min-h-[44px] rounded-md border border-outline bg-surface-card px-3.5 py-2 text-body-md"
               />
             </label>
             <label className="flex flex-col gap-1.5">
-              <span className="font-label text-label-md text-on-surface">Farm Area (Hectares)</span>
+              <span className="font-label text-label-md text-on-surface">{t("Farm Area (Hectares)")}</span>
               <input
                 type="number"
                 min="0"
@@ -247,13 +249,13 @@ export function AgpProfileForm({ user, onSubmit, isSaving = false, errors = null
             </label>
             <label className="sm:col-span-2 flex flex-col gap-1.5">
               <span className="font-label text-label-md text-on-surface">
-                Primary Crops (comma-separated)
+                {t("Primary Crops (comma-separated)")}
               </span>
               <input
                 type="text"
                 value={cropsText}
                 onChange={(e) => setCropsText(e.target.value)}
-                placeholder="Onion, Tomato, Toor Dal"
+                placeholder={t("Onion, Tomato, Toor Dal")}
                 className="min-h-[44px] rounded-md border border-outline bg-surface-card px-3.5 py-2 text-body-md"
               />
             </label>
@@ -263,34 +265,34 @@ export function AgpProfileForm({ user, onSubmit, isSaving = false, errors = null
         {user.role === 'wholesaler' ? (
           <>
             <label className="flex flex-col gap-1.5">
-              <span className="font-label text-label-md text-on-surface">Organization Name</span>
+              <span className="font-label text-label-md text-on-surface">{t("Organization Name")}</span>
               <input
                 type="text"
                 value={organizationName}
                 onChange={(e) => setOrganizationName(e.target.value)}
-                placeholder="e.g. Shah Traders"
+                placeholder={t("e.g. Shah Traders")}
                 className="min-h-[44px] rounded-md border border-outline bg-surface-card px-3.5 py-2 text-body-md"
               />
             </label>
             <label className="flex flex-col gap-1.5">
-              <span className="font-label text-label-md text-on-surface">Business Type</span>
+              <span className="font-label text-label-md text-on-surface">{t("Business Type")}</span>
               <input
                 type="text"
                 value={businessType}
                 onChange={(e) => setBusinessType(e.target.value)}
-                placeholder="Wholesaler / Mandi Trader"
+                placeholder={t("Wholesaler / Mandi Trader")}
                 className="min-h-[44px] rounded-md border border-outline bg-surface-card px-3.5 py-2 text-body-md"
               />
             </label>
             <label className="sm:col-span-2 flex flex-col gap-1.5">
               <span className="font-label text-label-md text-on-surface">
-                Receiving Address (Private, required before placing bulk orders)
+                {t("Receiving Address (Private, required before placing bulk orders)")}
               </span>
               <input
                 type="text"
                 value={receivingAddress}
                 onChange={(e) => setReceivingAddress(e.target.value)}
-                placeholder="Market Yard, Gultekdi, Pune"
+                placeholder={t("Market Yard, Gultekdi, Pune")}
                 className="min-h-[44px] rounded-md border border-outline bg-surface-card px-3.5 py-2 text-body-md"
               />
             </label>
@@ -300,18 +302,18 @@ export function AgpProfileForm({ user, onSubmit, isSaving = false, errors = null
         {user.role === 'deliveryPartner' ? (
           <>
             <label className="flex flex-col gap-1.5">
-              <span className="font-label text-label-md text-on-surface">Vehicle Type</span>
+              <span className="font-label text-label-md text-on-surface">{t("Vehicle Type")}</span>
               <input
                 type="text"
                 value={vehicleType}
                 onChange={(e) => setVehicleType(e.target.value)}
-                placeholder="e.g. 2.5T Eicher Mini-Truck"
+                placeholder={t("e.g. 2.5T Eicher Mini-Truck")}
                 className="min-h-[44px] rounded-md border border-outline bg-surface-card px-3.5 py-2 text-body-md"
               />
             </label>
             <label className="flex flex-col gap-1.5">
               <span className="font-label text-label-md text-on-surface">
-                Vehicle Capacity (kg, required to accept jobs)
+                {t("Vehicle Capacity (kg, required to accept jobs)")}
               </span>
               <input
                 type="number"
@@ -323,12 +325,12 @@ export function AgpProfileForm({ user, onSubmit, isSaving = false, errors = null
               />
             </label>
             <label className="sm:col-span-2 flex flex-col gap-1.5">
-              <span className="font-label text-label-md text-on-surface">Service Corridor / Area</span>
+              <span className="font-label text-label-md text-on-surface">{t("Service Corridor / Area")}</span>
               <input
                 type="text"
                 value={serviceArea}
                 onChange={(e) => setServiceArea(e.target.value)}
-                placeholder="Nashik to Pune corridor"
+                placeholder={t("Nashik to Pune corridor")}
                 className="min-h-[44px] rounded-md border border-outline bg-surface-card px-3.5 py-2 text-body-md"
               />
             </label>
@@ -338,7 +340,7 @@ export function AgpProfileForm({ user, onSubmit, isSaving = false, errors = null
         {user.role === 'government' ? (
           <>
             <label className="flex flex-col gap-1.5">
-              <span className="font-label text-label-md text-on-surface">Organization Name</span>
+              <span className="font-label text-label-md text-on-surface">{t("Organization Name")}</span>
               <input
                 type="text"
                 value={organizationName}
@@ -347,7 +349,7 @@ export function AgpProfileForm({ user, onSubmit, isSaving = false, errors = null
               />
             </label>
             <label className="flex flex-col gap-1.5">
-              <span className="font-label text-label-md text-on-surface">Department</span>
+              <span className="font-label text-label-md text-on-surface">{t("Department")}</span>
               <input
                 type="text"
                 value={department}
@@ -357,7 +359,7 @@ export function AgpProfileForm({ user, onSubmit, isSaving = false, errors = null
             </label>
             <label className="sm:col-span-2 flex flex-col gap-1.5">
               <span className="font-label text-label-md text-on-surface">
-                Official Receiving Address (Private)
+                {t("Official Receiving Address (Private)")}
               </span>
               <input
                 type="text"
@@ -371,11 +373,11 @@ export function AgpProfileForm({ user, onSubmit, isSaving = false, errors = null
 
         {user.role === 'hubManager' ? (
           <div className="sm:col-span-2 p-3.5 rounded-md bg-surface border border-outline text-body-md text-on-surface-muted">
-            Assigned Hub ID:{' '}
+            {t("Assigned Hub ID:")}{' '}
             <span className="font-mono text-mono-sm text-on-surface">
-              {user.profile?.hubId || 'Assigned by TL'}
+              {user.profile?.hubId || t("Assigned by TL")}
             </span>
-            . Hub assignment is managed operationally and cannot be modified here.
+            {t(". Hub assignment is managed operationally and cannot be modified here.")}
           </div>
         ) : null}
       </div>
@@ -387,7 +389,7 @@ export function AgpProfileForm({ user, onSubmit, isSaving = false, errors = null
           className="min-h-[44px] px-5 rounded-md bg-accent text-on-accent font-label text-label-lg hover:bg-accent-container disabled:opacity-60 inline-flex items-center gap-2"
         >
           <Save className="w-4 h-4" aria-hidden="true" />
-          <span>{isSaving ? 'Saving Profile...' : 'Save Changes'}</span>
+          <span>{isSaving ? t("Saving Profile...") : t("Save Changes")}</span>
         </button>
       </div>
     </form>

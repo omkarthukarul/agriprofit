@@ -75,6 +75,23 @@ export async function agpGetListings(query = {}, { isDemoSession = false } = {})
   });
 }
 
+export async function agpGetListingDistricts() {
+  const districts = [];
+  let page = 1;
+  let total;
+  do {
+    const result = await agpApiRequest('/listings/districts', {
+      query: { page, limit: 50 },
+      preserveEnvelope: true,
+    });
+    if (!result.data?.length) break;
+    districts.push(...result.data);
+    total = result.meta?.total ?? districts.length;
+    page += 1;
+  } while (districts.length < total);
+  return districts;
+}
+
 export async function agpGetListingById(id, { isDemoSession = false } = {}) {
   return agpWithFallback({
     isDemoSession,
@@ -209,6 +226,10 @@ export async function agpHubReceive(payload, { isDemoSession = false } = {}) {
     liveCall: () => agpApiRequest('/hub/receive', { method: 'POST', body: payload }),
     mockCall: () => agpDemoStore.hubReceive(payload),
   });
+}
+
+export async function agpHubReinspect(payload) {
+  return agpApiRequest('/hub/reinspect', { method: 'POST', body: payload });
 }
 
 export async function agpHubDispatch(payload, { isDemoSession = false } = {}) {

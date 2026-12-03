@@ -1,3 +1,4 @@
+import { useAgpTranslation } from '../i18n/AgpI18n.jsx';
 import { CheckCircle2, AlertTriangle, Truck } from 'lucide-react';
 import { agpFormatKg, agpFormatMoney } from '../utils/agpFormatters.js';
 import { AgpStatusBadge } from './AgpStatusBadge.jsx';
@@ -18,6 +19,7 @@ export function AgpJobCard({
   partnerCapacityKg,
   busyId = null,
 }) {
+  const { t } = useAgpTranslation();
   if (!job) return null;
 
   const leg = AGP_LEG_LABELS[job.legType] || AGP_LEG_LABELS.direct;
@@ -47,26 +49,26 @@ export function AgpJobCard({
             {job.destination?.label || job.destination?.district}
           </h3>
           <p className="font-body text-body-md text-on-surface-muted mt-0.5">
-            {job.cropName ? `${job.cropName} • ` : ''}Order{' '}
+            {job.cropName ? `${job.cropName} • ` : ''}{t("Order")}{' '}
             <span className="font-mono text-mono-sm">{job.orderId}</span>
           </p>
         </div>
 
         <div className="grid grid-cols-3 gap-3 pt-3 border-t border-outline">
           <div>
-            <span className="font-label text-label-sm text-on-surface-muted block">Distance</span>
+            <span className="font-label text-label-sm text-on-surface-muted block">{t("Distance")}</span>
             <span className="font-label text-label-lg agp-tabular">
-              {job.distanceKm ? `${job.distanceKm} km` : 'Est. corridor'}
+              {job.distanceKm ? t("{arg0} km", { arg0: job.distanceKm }) : t("Est. corridor")}
             </span>
           </div>
           <div>
-            <span className="font-label text-label-sm text-on-surface-muted block">Cargo</span>
+            <span className="font-label text-label-sm text-on-surface-muted block">{t("Cargo")}</span>
             <span className="font-label text-label-lg agp-tabular">
               {agpFormatKg(job.quantityKg)}
             </span>
           </div>
           <div>
-            <span className="font-label text-label-sm text-on-surface-muted block">Status</span>
+            <span className="font-label text-label-sm text-on-surface-muted block">{t("Status")}</span>
             <AgpStatusBadge status={job.status} />
           </div>
         </div>
@@ -75,8 +77,8 @@ export function AgpJobCard({
           <div className="p-2.5 rounded-md bg-warning-container text-on-warning-container text-label-sm flex items-center gap-2">
             <AlertTriangle className="w-4 h-4 shrink-0" aria-hidden="true" />
             <span>
-              Your registered capacity ({agpFormatKg(partnerCapacityKg)}) is below{' '}
-              {agpFormatKg(job.quantityKg)}. Update vehicle capacity in Profile before accepting.
+              {t("Your registered capacity (")}{agpFormatKg(partnerCapacityKg)}{t(") is below")}{' '}
+              {agpFormatKg(job.quantityKg)}{t(". Update vehicle capacity in Profile before accepting.")}
             </span>
           </div>
         ) : null}
@@ -90,7 +92,7 @@ export function AgpJobCard({
           className="min-h-[44px] w-full rounded-md bg-accent text-on-accent font-label text-label-lg hover:bg-accent-container disabled:opacity-50 flex items-center justify-center gap-2"
         >
           <CheckCircle2 className="w-5 h-5" aria-hidden="true" />
-          <span>{busyId === job.id ? 'Accepting...' : 'Accept Job'}</span>
+          <span>{busyId === job.id ? t("Accepting...") : t("Accept Job")}</span>
         </button>
       ) : null}
 
@@ -102,7 +104,7 @@ export function AgpJobCard({
           className="min-h-[44px] w-full rounded-md bg-primary text-on-primary font-label text-label-lg hover:bg-secondary disabled:opacity-50 flex items-center justify-center gap-2"
         >
           <Truck className="w-5 h-5" aria-hidden="true" />
-          <span>{busyId === job.id ? 'Updating...' : 'Mark Picked Up'}</span>
+          <span>{busyId === job.id ? t("Updating...") : t("Mark Picked Up")}</span>
         </button>
       ) : null}
 
@@ -114,7 +116,7 @@ export function AgpJobCard({
           className="min-h-[44px] w-full rounded-md bg-accent text-on-accent font-label text-label-lg hover:bg-accent-container disabled:opacity-50 flex items-center justify-center gap-2"
         >
           <CheckCircle2 className="w-5 h-5" aria-hidden="true" />
-          <span>{busyId === job.id ? 'Updating...' : 'Mark Delivered'}</span>
+          <span>{busyId === job.id ? t("Updating...") : t("Mark Delivered")}</span>
         </button>
       ) : null}
     </article>

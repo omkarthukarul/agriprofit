@@ -1,3 +1,5 @@
+import { AgpPublicText } from '../../i18n/AgpPublicText.jsx';
+import { useAgpTranslation } from '../../i18n/AgpI18n.jsx';
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, Star } from 'lucide-react';
@@ -12,6 +14,7 @@ import {
 import { agpFormatDate } from '../../utils/agpFormatters.js';
 
 export function AgpPublicProfilePage() {
+  const { t } = useAgpTranslation();
   const { id } = useParams();
   const navigate = useNavigate();
   const { user, isDemoSession, logout, dataSource, setDataSource } = useAgpAuth();
@@ -46,8 +49,8 @@ export function AgpPublicProfilePage() {
   return (
     <AgpAppShell
       user={user}
-      pageTitle="Public Profile"
-      pageSubtitle="Verified platform reputation & non-sensitive details"
+      pageTitle={t("Public Profile")}
+      pageSubtitle={t("Verified platform reputation & non-sensitive details")}
       dataSource={dataSource}
       onLogout={logout}
       headerAction={
@@ -57,7 +60,7 @@ export function AgpPublicProfilePage() {
           className="min-h-[44px] px-4 rounded-md border border-outline bg-surface-card hover:bg-surface-subtle font-label text-label-md inline-flex items-center gap-1.5"
         >
           <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-          <span>Back</span>
+          <span>{t("Back")}</span>
         </button>
       }
     >
@@ -69,11 +72,11 @@ export function AgpPublicProfilePage() {
 
           <section className="lg:col-span-7 bg-surface-card border border-outline rounded-lg p-6 shadow-card flex flex-col gap-4">
             <h2 className="font-title text-title-lg text-on-surface">
-              Verified Transaction Reviews ({reviews.length})
+              {t("Verified Transaction Reviews (")}{reviews.length})
             </h2>
             {reviews.length === 0 ? (
               <p className="font-body text-body-md text-on-surface-muted">
-                No verified reviews have been recorded for this participant yet.
+                {t("No verified reviews have been recorded for this participant yet.")}
               </p>
             ) : (
               <div className="flex flex-col gap-3">
@@ -84,7 +87,7 @@ export function AgpPublicProfilePage() {
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="font-label text-label-lg text-on-surface">
-                        {rev.reviewerName || 'Verified Participant'}
+                        {rev.reviewerName || t("Verified Participant")}
                       </span>
                       <span className="inline-flex items-center gap-1 font-label text-label-md text-primary agp-tabular">
                         <Star className="w-4 h-4 fill-accent text-accent" aria-hidden="true" />
@@ -92,10 +95,10 @@ export function AgpPublicProfilePage() {
                       </span>
                     </div>
                     {rev.comment ? (
-                      <p className="font-body text-body-md text-on-surface-muted">{rev.comment}</p>
+                      <p className="font-body text-body-md text-on-surface-muted"><AgpPublicText text={rev.comment} /></p>
                     ) : null}
                     <span className="font-body text-label-sm text-on-surface-muted">
-                      Order {rev.orderId} • {agpFormatDate(rev.createdAt)}
+                      {t("Order") + " "}{rev.orderId} • {agpFormatDate(rev.createdAt)}
                     </span>
                   </article>
                 ))}

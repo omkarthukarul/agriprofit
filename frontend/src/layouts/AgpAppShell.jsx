@@ -1,3 +1,4 @@
+import { AgpLanguageSelect, useAgpTranslation } from '../i18n/AgpI18n.jsx';
 import { useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import {
@@ -57,6 +58,7 @@ export function AgpAppShell({
   onLogout,
   children,
 }) {
+  const { t } = useAgpTranslation();
   const [isMoreOpen, setIsMoreOpen] = useState(false);
 
   const navItems = navigation || agpGetRoleNavigation(user?.role);
@@ -77,12 +79,12 @@ export function AgpAppShell({
                 AgriProfit
               </span>
               <span className="font-label text-label-sm text-accent truncate block">
-                {roleMeta.portalTitle || 'B2B / B2G Platform'}
+                {t(roleMeta.portalTitle || 'B2B / B2G Platform')}
               </span>
             </div>
           </Link>
 
-          <nav aria-label={`${agpRoleLabel(user?.role)} navigation`} className="flex flex-col gap-1.5">
+          <nav aria-label={t("{arg0} navigation", { arg0: t(agpRoleLabel(user?.role)) })} className="flex flex-col gap-1.5">
             {navItems.map((item) => {
               const Icon = AGP_ICON_MAP[item.icon] || Home;
               return (
@@ -104,7 +106,7 @@ export function AgpAppShell({
                         className={`w-5 h-5 shrink-0 ${isActive ? 'text-accent' : ''}`}
                         aria-hidden="true"
                       />
-                      <span>{item.desktopLabel || item.label}</span>
+                      <span>{t(item.desktopLabel || item.label)}</span>
                     </>
                   )}
                 </NavLink>
@@ -117,19 +119,19 @@ export function AgpAppShell({
           <div className="bg-secondary rounded-lg p-4 flex flex-col gap-2">
             <span className="font-label text-label-md text-accent">
               {user?.role === 'deliveryPartner'
-                ? 'Vehicle Status'
+                ? t("Vehicle Status")
                 : user?.role === 'farmer'
-                  ? 'Profit Tip'
+                  ? t("Profit Tip")
                   : 'AgriProfit MVP'}
             </span>
             <p className="font-body text-body-md text-primary-container">
               {user?.role === 'deliveryPartner'
-                ? `${user?.profile?.vehicleType || 'Set vehicle in Profile'} • ${
-                    user?.profile?.capacityKg ? `${user.profile.capacityKg} kg` : 'Capacity unset'
+                ? `${user?.profile?.vehicleType || t('Set vehicle in Profile')} • ${
+                    user?.profile?.capacityKg ? `${user.profile.capacityKg} ${t('kg')}` : t('Capacity unset')
                   }`
                 : user?.role === 'farmer'
-                  ? 'Compare direct vs hub routes before confirming an order.'
-                  : 'INR (₹) • Integer kg • Verified B2B/B2G transactions.'}
+                  ? t("Compare direct vs hub routes before confirming an order.")
+                  : t("INR (₹) • Integer kg • Verified B2B/B2G transactions.")}
             </p>
           </div>
 
@@ -139,7 +141,7 @@ export function AgpAppShell({
             className="min-h-[44px] w-full rounded-md border border-secondary bg-secondary/40 hover:bg-secondary text-primary-container font-label text-label-md flex items-center justify-center gap-2"
           >
             <LogOut className="w-4 h-4" aria-hidden="true" />
-            <span>Sign Out</span>
+            <span>{t("Sign Out")}</span>
           </button>
         </div>
       </aside>
@@ -166,6 +168,7 @@ export function AgpAppShell({
 
           <div className="flex items-center gap-3 shrink-0">
             {headerAction}
+            <AgpLanguageSelect />
             <Link
               to="/app/profile"
               className="flex items-center gap-2.5 pl-3 border-l border-outline hover:opacity-90 min-h-[44px]"
@@ -186,7 +189,7 @@ export function AgpAppShell({
                   {user?.displayName}
                 </span>
                 <span className="font-body text-label-sm text-on-surface-muted">
-                  {agpRoleLabel(user?.role)}
+                  {t(agpRoleLabel(user?.role))}
                 </span>
               </div>
             </Link>
@@ -212,7 +215,7 @@ export function AgpAppShell({
           <div className="flex items-center gap-2 shrink-0">
             <Link
               to="/app/profile"
-              aria-label="Open profile"
+              aria-label={t("Open profile")}
               className="w-11 h-11 flex items-center justify-center"
             >
               {user?.avatarUrl ? (
@@ -228,6 +231,7 @@ export function AgpAppShell({
               )}
             </Link>
           </div>
+          <AgpLanguageSelect className="shrink-0 min-w-0 max-w-24" />
         </header>
 
         {/* Workspace Content */}
@@ -246,7 +250,7 @@ export function AgpAppShell({
 
       {/* Mobile Bottom Navigation (4 Primary + More Drawer) */}
       <nav
-        aria-label="Mobile navigation"
+        aria-label={t("Mobile navigation")}
         className="lg:hidden fixed bottom-0 inset-x-0 h-16 bg-surface-card border-t border-outline z-40 grid grid-cols-5"
       >
         {mobilePrimaryItems.map((item) => {
@@ -268,7 +272,7 @@ export function AgpAppShell({
                     className={`w-5 h-5 ${isActive ? 'text-primary' : 'text-on-surface-muted'}`}
                     aria-hidden="true"
                   />
-                  <span className="truncate max-w-full px-1">{item.label}</span>
+                  <span className="truncate max-w-full px-1">{t(item.label)}</span>
                 </>
               )}
             </NavLink>
@@ -282,7 +286,7 @@ export function AgpAppShell({
           className="flex flex-col items-center justify-center gap-0.5 text-on-surface-muted font-label text-label-sm min-h-[44px]"
         >
           <Menu className="w-5 h-5" aria-hidden="true" />
-          <span>More</span>
+          <span>{t("More")}</span>
         </button>
       </nav>
 
@@ -292,7 +296,7 @@ export function AgpAppShell({
           className="lg:hidden fixed inset-0 z-50 bg-primary/50 flex items-end"
           role="dialog"
           aria-modal="true"
-          aria-label="More navigation routes"
+          aria-label={t("More navigation routes")}
           onClick={(e) => {
             if (e.target === e.currentTarget) setIsMoreOpen(false);
           }}
@@ -304,13 +308,13 @@ export function AgpAppShell({
                   {user?.displayName}
                 </h2>
                 <p className="font-body text-label-md text-on-surface-muted">
-                  {agpRoleLabel(user?.role)} • {user?.district}, {user?.state}
+                  {t(agpRoleLabel(user?.role))} • {user?.district}, {user?.state}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setIsMoreOpen(false)}
-                aria-label="Close menu"
+                aria-label={t("Close menu")}
                 className="min-h-[44px] min-w-[44px] rounded-full hover:bg-surface flex items-center justify-center"
               >
                 <X className="w-5 h-5" aria-hidden="true" />
@@ -334,7 +338,7 @@ export function AgpAppShell({
                     }
                   >
                     <Icon className="w-5 h-5" aria-hidden="true" />
-                    <span>{item.desktopLabel || item.label}</span>
+                    <span>{t(item.desktopLabel || item.label)}</span>
                   </NavLink>
                 );
               })}
@@ -349,7 +353,7 @@ export function AgpAppShell({
               className="min-h-[44px] w-full rounded-md bg-error-container text-on-error-container font-label text-label-lg flex items-center justify-center gap-2"
             >
               <LogOut className="w-5 h-5" aria-hidden="true" />
-              <span>Sign Out</span>
+              <span>{t("Sign Out")}</span>
             </button>
           </div>
         </div>

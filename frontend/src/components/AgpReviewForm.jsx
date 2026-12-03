@@ -1,3 +1,4 @@
+import { useAgpTranslation } from '../i18n/AgpI18n.jsx';
 import { useState } from 'react';
 import { Star } from 'lucide-react';
 import { agpRoleLabel } from '../utils/agpFormatters.js';
@@ -22,6 +23,7 @@ export function AgpReviewForm({
   isSubmitting = false,
   error = null,
 }) {
+  const { t } = useAgpTranslation();
   const [stars, setStars] = useState(5);
   const [comment, setComment] = useState('');
 
@@ -40,12 +42,12 @@ export function AgpReviewForm({
     <form onSubmit={handleFormSubmit} className="flex flex-col gap-4">
       <div className="p-3.5 rounded-md bg-surface border border-outline">
         <p className="font-label text-label-lg text-on-surface">
-          Rating {recipientName || 'Transaction Participant'}{' '}
+          {t("Rating") + " "}{recipientName || t("Transaction Participant")}{' '}
           {recipientRole ? `(${agpRoleLabel(recipientRole)})` : ''}
         </p>
         <p className="font-body text-label-sm text-on-surface-muted mt-0.5">
           {AGP_ROLE_REVIEW_HINTS[recipientRole] ||
-            'Share feedback on this completed B2B/B2G transaction.'}
+            t("Share feedback on this completed B2B/B2G transaction.")}
         </p>
       </div>
 
@@ -56,8 +58,8 @@ export function AgpReviewForm({
       ) : null}
 
       <fieldset className="flex flex-col gap-2">
-        <legend className="font-label text-label-md text-on-surface">Overall Rating (1–5) *</legend>
-        <div className="flex items-center gap-2" role="radiogroup" aria-label="Star rating">
+        <legend className="font-label text-label-md text-on-surface">{t("Overall Rating (1–5) *")}</legend>
+        <div className="flex items-center gap-2" role="radiogroup" aria-label={t("Star rating")}>
           {[1, 2, 3, 4, 5].map((value) => {
             const active = value <= stars;
             return (
@@ -89,7 +91,7 @@ export function AgpReviewForm({
 
       <label className="flex flex-col gap-1.5">
         <div className="flex items-center justify-between">
-          <span className="font-label text-label-md text-on-surface">Review Comment (optional)</span>
+          <span className="font-label text-label-md text-on-surface">{t("Review Comment (optional)")}</span>
           <span className="font-mono text-mono-sm text-on-surface-muted">
             {comment.length}/500
           </span>
@@ -99,7 +101,7 @@ export function AgpReviewForm({
           maxLength={500}
           value={comment}
           onChange={(e) => setComment(e.target.value)}
-          placeholder="Add verified observations about delivery, grade accuracy or receiving..."
+          placeholder={t("Add verified observations about delivery, grade accuracy or receiving...")}
           className="rounded-md border border-outline bg-surface-card px-3.5 py-2 text-body-md text-on-surface focus:border-primary focus:ring-2 focus:ring-primary/20"
         />
       </label>
@@ -109,7 +111,7 @@ export function AgpReviewForm({
         disabled={isSubmitting}
         className="min-h-[44px] w-full rounded-md bg-accent text-on-accent font-label text-label-lg hover:bg-accent-container disabled:opacity-50"
       >
-        {isSubmitting ? 'Submitting Review...' : 'Submit Verified Review'}
+        {isSubmitting ? t("Submitting Review...") : t("Submit Verified Review")}
       </button>
     </form>
   );

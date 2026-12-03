@@ -1,3 +1,4 @@
+import { useAgpTranslation } from '../../i18n/AgpI18n.jsx';
 import { useCallback, useEffect, useState } from 'react';
 import { AgpAppShell } from '../../layouts/AgpAppShell.jsx';
 import { AgpDataState } from '../../components/AgpDataState.jsx';
@@ -9,6 +10,7 @@ import {
 } from '../../services/agpPlatformService.js';
 
 export function AgpDeliveryJobsPage() {
+  const { t } = useAgpTranslation();
   const { user, isDemoSession, logout, dataSource, setDataSource } = useAgpAuth();
 
   const [status, setStatus] = useState('loading');
@@ -57,8 +59,8 @@ export function AgpDeliveryJobsPage() {
   return (
     <AgpAppShell
       user={user}
-      pageTitle="Available Delivery Jobs"
-      pageSubtitle="Atomic first-come-first-served dispatch board"
+      pageTitle={t("Available Delivery Jobs")}
+      pageSubtitle={t("Atomic first-come-first-served dispatch board")}
       dataSource={dataSource}
       onLogout={logout}
     >
@@ -94,8 +96,8 @@ export function AgpDeliveryJobsPage() {
         status={status === 'success' && filtered.length === 0 ? 'empty' : status}
         error={error}
         onRetry={loadJobs}
-        emptyTitle="No open delivery jobs"
-        emptyDescription="Check back soon as farmers confirm bulk orders or hubs dispatch last-mile consignments."
+        emptyTitle={t("No open delivery jobs")}
+        emptyDescription={t("Check back soon as farmers confirm bulk orders or hubs dispatch last-mile consignments.")}
       >
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {filtered.map((job) => (

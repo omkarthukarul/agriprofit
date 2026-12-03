@@ -1,3 +1,4 @@
+import { useAgpTranslation } from '../i18n/AgpI18n.jsx';
 import {
   AlertCircle,
   CheckCircle2,
@@ -37,6 +38,7 @@ const AGP_STATUS_STYLES = {
  * Displays a status pill with icon + text label (never relies on color alone).
  */
 export function AgpStatusBadge({ status, label, className = '' }) {
+  const { t } = useAgpTranslation();
   const cfg = AGP_STATUS_STYLES[status] || {
     tone: 'bg-surface text-on-surface-muted border border-outline',
     text: status || 'Unknown',
@@ -49,7 +51,7 @@ export function AgpStatusBadge({ status, label, className = '' }) {
       className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full font-label text-label-sm whitespace-nowrap ${cfg.tone} ${className}`}
     >
       <IconComponent className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-      <span>{label || cfg.text}</span>
+      <span>{t(label || cfg.text)}</span>
     </span>
   );
 }

@@ -1,3 +1,4 @@
+import { useAgpTranslation } from '../../i18n/AgpI18n.jsx';
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { PlusCircle } from 'lucide-react';
@@ -13,6 +14,7 @@ import {
 } from '../../services/agpPlatformService.js';
 
 export function AgpFarmerListingsPage() {
+  const { t } = useAgpTranslation();
   const navigate = useNavigate();
   const { user, isDemoSession, logout, dataSource, setDataSource } = useAgpAuth();
 
@@ -58,8 +60,8 @@ export function AgpFarmerListingsPage() {
   return (
     <AgpAppShell
       user={user}
-      pageTitle="My Crop Listings"
-      pageSubtitle="Create and manage bulk farm produce lots"
+      pageTitle={t("My Crop Listings")}
+      pageSubtitle={t("Create and manage bulk farm produce lots")}
       dataSource={dataSource}
       onLogout={logout}
       headerAction={
@@ -69,7 +71,7 @@ export function AgpFarmerListingsPage() {
           className="min-h-[44px] px-4 rounded-md bg-accent text-on-accent font-label text-label-lg hover:bg-accent-container inline-flex items-center gap-2"
         >
           <PlusCircle className="w-5 h-5" aria-hidden="true" />
-          <span>Create Listing</span>
+          <span>{t("Create Listing")}</span>
         </button>
       }
     >
@@ -85,7 +87,7 @@ export function AgpFarmerListingsPage() {
                 : 'bg-surface-card border border-outline text-on-surface hover:bg-surface-subtle'
             }`}
           >
-            {tab === 'all' ? `All Lots (${listings.length})` : tab}
+            {tab === 'all' ? t("All Lots ({arg0})", { arg0: listings.length }) : tab}
           </button>
         ))}
       </div>
@@ -94,15 +96,15 @@ export function AgpFarmerListingsPage() {
         status={status === 'success' && filtered.length === 0 ? 'empty' : status}
         error={error}
         onRetry={loadListings}
-        emptyTitle="No listings match this filter"
-        emptyDescription="Publish a new crop batch to make it visible on the B2B/B2G marketplace."
+        emptyTitle={t("No listings match this filter")}
+        emptyDescription={t("Publish a new crop batch to make it visible on the B2B/B2G marketplace.")}
         emptyAction={
           <button
             type="button"
             onClick={() => setIsCreateOpen(true)}
             className="min-h-[44px] px-4 rounded-md bg-accent text-on-accent font-label text-label-lg"
           >
-            Create Crop Listing
+            {t("Create Crop Listing")}
           </button>
         }
       >
@@ -118,7 +120,7 @@ export function AgpFarmerListingsPage() {
                 onClick={() => handleToggleListingStatus(listing)}
                 className="min-h-[44px] rounded-md border border-outline bg-surface-card hover:bg-surface-subtle font-label text-label-md text-on-surface"
               >
-                {listing.status === 'active' ? 'Close Listing' : 'Reopen Listing'}
+                {listing.status === 'active' ? t("Close Listing") : t("Reopen Listing")}
               </button>
             </div>
           ))}
