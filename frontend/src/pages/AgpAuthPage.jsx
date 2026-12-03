@@ -4,6 +4,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import {
   ArrowRight,
   CheckCircle2,
+  Download,
   Eye,
   EyeOff,
   FlaskConical,
@@ -140,7 +141,18 @@ export function AgpAuthPage({ initialMode = 'login' }) {
   }
 
   return (
-    <main className="min-h-screen grid grid-cols-1 lg:grid-cols-12 bg-surface">
+    <main className="relative min-h-screen grid grid-cols-1 lg:grid-cols-12 bg-surface">
+      {mode === 'login' && (
+        <a
+          href="https://drive.google.com/uc?export=download&id=1BVTPfm5OhN6neWCPan4P-FIe2M66lMBd"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="absolute right-5 top-6 z-20 inline-flex min-h-[44px] max-w-32 items-center gap-1.5 rounded-md border border-outline bg-surface-card px-2.5 font-label text-label-sm text-primary transition-colors hover:bg-primary-container sm:max-w-none sm:gap-2 sm:px-3 sm:text-label-md lg:right-8 lg:top-8"
+        >
+          <Download className="h-4 w-4 shrink-0" aria-hidden="true" />
+          {t('Download App')}
+        </a>
+      )}
       {/* Left Hero Panel (Desktop) / Compact Top Agricultural Banner (Mobile) */}
       <section className="lg:col-span-6 relative bg-primary text-on-primary flex flex-col justify-between px-5 py-6 lg:p-10 overflow-hidden">
         <img
@@ -149,7 +161,7 @@ export function AgpAuthPage({ initialMode = 'login' }) {
           className="absolute inset-0 w-full h-full object-cover opacity-50"
         />
 
-        <div className="relative z-10 flex items-center justify-between gap-3">
+        <div className={`relative z-10 flex items-center justify-between gap-3 ${mode === 'login' ? 'pr-36 sm:pr-44 lg:pr-0' : ''}`}>
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 lg:w-11 lg:h-11 rounded-md bg-accent text-on-accent flex items-center justify-center shrink-0">
               <Sprout className="w-6 h-6" aria-hidden="true" />
@@ -163,9 +175,11 @@ export function AgpAuthPage({ initialMode = 'login' }) {
               </span>
             </div>
           </div>
-          <span className="lg:hidden px-2.5 py-0.5 rounded-full bg-secondary text-primary-container font-label text-label-sm">
-            MVP
-          </span>
+          {mode !== 'login' && (
+            <span className="lg:hidden px-2.5 py-0.5 rounded-full bg-secondary text-primary-container font-label text-label-sm">
+              MVP
+            </span>
+          )}
         </div>
 
         <div className="relative z-10 max-w-lg flex flex-col gap-4 lg:gap-6 my-6 lg:my-auto lg:py-12">
@@ -212,7 +226,7 @@ export function AgpAuthPage({ initialMode = 'login' }) {
       </section>
 
       {/* Right Auth Form Panel */}
-      <section className="lg:col-span-6 flex items-center justify-center px-4 py-6 sm:p-8 lg:p-12 bg-surface">
+      <section className={`lg:col-span-6 flex items-center justify-center px-4 py-6 sm:p-8 lg:p-12 bg-surface ${mode === 'login' ? 'lg:pt-24' : ''}`}>
         <div className="w-full max-w-xl bg-surface-card border border-outline rounded-lg p-5 sm:p-8 shadow-card flex flex-col gap-6">
           <header className="flex flex-wrap items-center justify-between gap-4 border-b border-outline pb-4">
             <div>
