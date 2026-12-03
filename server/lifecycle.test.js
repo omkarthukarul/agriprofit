@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
+import { randomBytes } from 'node:crypto';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -10,9 +11,10 @@ test('five roles, stock reservation, samples, direct and hub delivery, ratings a
   const folder=await mkdtemp(join(tmpdir(),'agriprofit-'));
   const port=3017;
   const url='http://127.0.0.1:'+port+'/api';
+  const account = {email:'test-operations@example.invalid',password:randomBytes(24).toString('hex')};
   let server;
-  async function start(){
-    server=spawn(process.execPath,['server/index.js'],{env:{...process.env,PORT:String(port),AGRIPROFIT_DB:join(folder,'test.sqlite'),AGRIPROFIT_DEMO:'1'},stdio:'ignore'});
+  async function start(configureAdmin=true){
+    server=spawn(process.execPath,['server/index.js'],{env:{...process.env,PORT:String(port),AGRIPROFIT_DB:join(folder,'test.sqlite'),AGRIPROFIT_DEMO:'1',AGP_ADMIN_EMAIL:configureAdmin?account.email:'',AGP_ADMIN_PASSWORD:configureAdmin?account.password:''},stdio:'ignore'});
     for(let i=0;i<60;i++){
       try{if((await fetch(url+'/health')).ok)return;}catch{}
       await wait(50);
@@ -41,6 +43,18 @@ test('five roles, stock reservation, samples, direct and hub delivery, ratings a
   }
   const {farmer,wholesaler,deliveryPartner,hubManager,government}=users;
   await req('/auth/register',null,{role:'government'},403);
+  await req('/auth/register',null,{role:'admin'},403);
+  await req('/operations/overview',null,undefined,401);
+  await req('/operations/overview',farmer,undefined,404);
+  await req('/auth/login',null,{...account,password:'wrong-password'},401);
+  const admin=await req('/auth/login',null,account);
+  assert.equal(admin.user.role,'admin');
+  assert.equal(admin.user.passwordHash,undefined);
+  const overview=await req('/operations/overview',admin.token);
+  assert.equal(overview.accounts,5);
+  assert.ok(overview.listings>0);
+  assert.ok(overview.recentAccounts.every(user=>!user.email&&!user.passwordHash&&user.role!=='admin'));
+  await req('/profiles/'+admin.user.id,farmer,undefined,404);
   await req('/analytics/government',wholesaler,undefined,403);
   const updated=await req('/profiles/me',farmer,{role:'government',profile:{farmName:'Updated Demo Farm',crops:['Okra','Tomato'],farmAreaHectares:3.5}},200,'PATCH');
   assert.equal(updated.role,'farmer');
@@ -125,7 +139,10 @@ test('five roles, stock reservation, samples, direct and hub delivery, ratings a
   await req('/auth/logout',secondPartner.token,{});
   await req('/auth/me',secondPartner.token,undefined,401);
   await req('/requirements',government,{cropName:'Millet',quantityKg:1200,district:'Pune',deadline:'2099-12-31'},201);
-  await stop();await start();
+  await stop();await start(false);
+  const persistedAdmin=await req('/auth/login',null,account);
+  assert.equal(persistedAdmin.user.id,admin.user.id);
+  assert.equal((await req('/operations/overview',persistedAdmin.token)).completedOrders,2);
   assert.equal((await req('/orders/'+hubOrder.id,government)).status,'completed');
   assert.equal((await req('/profiles/farmer',wholesaler)).ratingAverage,5);
   assert.equal((await req('/analytics/government',government)).completedOrders,2);

@@ -1,6 +1,6 @@
 import { AgpLanguageSelect, useAgpTranslation } from '../i18n/AgpI18n.jsx';
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   ArrowRight,
   CheckCircle2,
@@ -217,16 +217,20 @@ export function AgpAuthPage({ initialMode = 'login' }) {
           <header className="flex flex-wrap items-center justify-between gap-4 border-b border-outline pb-4">
             <div>
               <h2 className="font-headline text-headline-md text-on-surface">
-                {mode === 'register' ? t("Create AgriProfit Account") : t("Sign in to AgriProfit")}
+                {mode === 'demo' ? t("Demo Sandbox") : mode === 'register' ? t("Create AgriProfit Account") : t("Sign in to AgriProfit")}
               </h2>
               <p className="font-body text-body-md text-on-surface-muted mt-1">
-                {mode === 'register'
-                  ? t("Register as a Farmer, Wholesaler or Delivery Partner.")
-                  : t("Select a platform role or enter your credentials to continue.")}
+                {mode === 'demo'
+                  ? t("Choose a role to explore with sample data.")
+                  : mode === 'register'
+                    ? t("Register as a Farmer, Wholesaler or Delivery Partner.")
+                    : t("Enter your email and password to continue.")}
               </p>
             </div>
 
-            <div
+            {mode === 'demo' ? (
+              <Link to="/login" className="min-h-[44px] inline-flex items-center underline">{t("Back to sign in")}</Link>
+            ) : <div
               className="inline-flex shrink-0 rounded-md bg-surface p-1 border border-outline"
               role="tablist"
               aria-label={t("Authentication mode")}
@@ -257,12 +261,11 @@ export function AgpAuthPage({ initialMode = 'login' }) {
               >
                 {t("Register")}
               </button>
-            </div>
+            </div>}
             <AgpLanguageSelect />
           </header>
 
-          {/* Role Selection Grid */}
-          <div className="flex flex-col gap-2">
+          {mode !== 'login' ? <div className="flex flex-col gap-2">
             <span className="font-label text-label-md text-on-surface">
               {t("Select your platform role")}
             </span>
@@ -304,7 +307,7 @@ export function AgpAuthPage({ initialMode = 'login' }) {
                 );
               })}
             </div>
-          </div>
+          </div> : null}
 
           {errorMessage ? (
             <div
@@ -315,7 +318,7 @@ export function AgpAuthPage({ initialMode = 'login' }) {
             </div>
           ) : null}
 
-          <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+          {mode !== 'demo' ? <form onSubmit={handleSubmit} className="flex flex-col gap-4">
             {mode === 'register' ? (
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <label className="sm:col-span-1 flex flex-col gap-1.5">
@@ -436,31 +439,43 @@ export function AgpAuthPage({ initialMode = 'login' }) {
               <span>
                 {isSubmitting
                   ? t("Please wait...")
-                  : t("{arg0} as {arg1}", { arg0: t(mode === 'register' ? 'Register' : 'Sign In'), arg1: t(activeRoleObj.label) })}
+                  : mode === 'register'
+                    ? t("{arg0} as {arg1}", { arg0: t("Register"), arg1: t(activeRoleObj.label) })
+                    : t("Sign In")}
               </span>
               <ArrowRight className="w-5 h-5" aria-hidden="true" />
             </button>
-          </form>
+          </form> : null}
 
           {/* Explicit Demo Sandbox Mode (never pretends to be live DB) */}
           <div className="pt-4 border-t border-outline flex flex-col gap-3">
-            <button
-              type="button"
-              onClick={handleOpenDemoSandbox}
-              className="min-h-[44px] w-full rounded-md border border-outline bg-surface hover:bg-surface-subtle text-on-surface font-label text-label-md flex items-center justify-center gap-2"
-            >
-              <FlaskConical className="w-4 h-4 text-warning" aria-hidden="true" />
-              <span>{t("Preview in Demo Sandbox as") + " "}{t(activeRoleObj.label)}{" " + t("(Mock Data)")}</span>
-            </button>
+            {mode === 'demo' ? (
+              <button
+                type="button"
+                onClick={handleOpenDemoSandbox}
+                className="min-h-[44px] w-full rounded-md bg-accent text-on-accent font-label text-label-md flex items-center justify-center gap-2"
+              >
+                <FlaskConical className="w-4 h-4" aria-hidden="true" />
+                <span>{t("{arg0} as {arg1}", { arg0: t("Open Demo Sandbox"), arg1: t(activeRoleObj.label) })}</span>
+              </button>
+            ) : (
+              <Link
+                to="/demo"
+                className="min-h-[44px] w-full rounded-md border border-outline bg-surface hover:bg-surface-subtle font-label text-label-md flex items-center justify-center gap-2"
+              >
+                <FlaskConical className="w-4 h-4 text-warning" aria-hidden="true" />
+                <span>{t("Open Demo Sandbox")}</span>
+              </Link>
+            )}
 
             <div className="flex flex-wrap items-center justify-between gap-2 text-label-md text-on-surface-muted">
               <span className="inline-flex items-center gap-1.5">
                 <ShieldCheck className="w-4 h-4 text-secondary" aria-hidden="true" />
                 {t("Role-based access control")}
               </span>
-              <span className="px-2.5 py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm">
+              {mode === 'demo' ? <span className="px-2.5 py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm">
                 {t("Demo Environment")}
-              </span>
+              </span> : null}
             </div>
           </div>
         </div>

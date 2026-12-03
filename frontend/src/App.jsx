@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { useAgpTranslation } from './i18n/AgpI18n.jsx';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AgpAuthProvider } from './context/AgpAuthContext.jsx';
@@ -31,6 +32,8 @@ import { AgpGovernmentAnalyticsPage } from './pages/government/AgpGovernmentAnal
 import { AgpSamplesPage } from './pages/shared/AgpSamplesPage.jsx';
 import { AgpMyProfilePage } from './pages/shared/AgpMyProfilePage.jsx';
 import { AgpPublicProfilePage } from './pages/shared/AgpPublicProfilePage.jsx';
+
+const AgpOperationsPage = lazy(() => import('./pages/operations/AgpOperationsPage.jsx'));
 
 function AgpCheckingScreen() {
   const { t } = useAgpTranslation();
@@ -92,7 +95,7 @@ export function AgpApp() {
             path="/login"
             element={
               <AgpGuestOnlyRoute>
-                <AgpAuthPage initialMode="login" />
+                <AgpAuthPage key="login" initialMode="login" />
               </AgpGuestOnlyRoute>
             }
           />
@@ -100,8 +103,20 @@ export function AgpApp() {
             path="/register"
             element={
               <AgpGuestOnlyRoute>
-                <AgpAuthPage initialMode="register" />
+                <AgpAuthPage key="register" initialMode="register" />
               </AgpGuestOnlyRoute>
+            }
+          />
+
+          <Route path="/demo" element={<AgpGuestOnlyRoute><AgpAuthPage key="demo" initialMode="demo" /></AgpGuestOnlyRoute>} />
+          <Route
+            path="/app/operations"
+            element={
+              <AgpRoleRoute allowedRoles={['admin']}>
+                <Suspense fallback={<AgpCheckingScreen />}>
+                  <AgpOperationsPage />
+                </Suspense>
+              </AgpRoleRoute>
             }
           />
 

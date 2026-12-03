@@ -52,6 +52,7 @@ export function agpRoleLabel(role) {
 }
 
 export function agpRoleHomePath(role) {
+  if (role === 'admin') return '/app/operations';
   return AGP_ROLE_META[role]?.homePath || '/login';
 }
 

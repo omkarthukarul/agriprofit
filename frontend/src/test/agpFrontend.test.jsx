@@ -38,6 +38,7 @@ describe('AgriProfit formatters and role routing', () => {
     expect(agpRoleHomePath('deliveryPartner')).toBe('/app/delivery');
     expect(agpRoleHomePath('hubManager')).toBe('/app/hub');
     expect(agpRoleHomePath('government')).toBe('/app/government');
+    expect(agpRoleHomePath('admin')).toBe('/app/operations');
   });
 });
 
@@ -172,10 +173,16 @@ describe('AgriProfit contract components', () => {
       </MemoryRouter>,
     );
 
+    expect(screen.queryByRole('radiogroup')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^sign in$/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /open demo sandbox/i })).toHaveAttribute('href','/demo');
     fireEvent.click(screen.getByRole('tab', { name: /register/i }));
     expect(screen.getByText('Create AgriProfit Account')).toBeInTheDocument();
     expect(screen.getByRole('radio', { name: /government buyer/i })).toBeDisabled();
     expect(screen.getByRole('radio', { name: /hub manager/i })).toBeDisabled();
+    expect(screen.queryByRole('radio', { name: /admin/i })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('tab', { name: /sign in/i }));
+    expect(screen.queryByRole('radiogroup')).not.toBeInTheDocument();
   });
 });
 

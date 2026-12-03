@@ -84,10 +84,27 @@ function seed(){
   }
   save('config',{id:'seed'});
 }
+function provisionInitialAdmin(){
+  if(read('config','adminInitialized'))return;
+  const email=process.env.AGP_ADMIN_EMAIL?.trim().toLowerCase();
+  const password=process.env.AGP_ADMIN_PASSWORD?.trim();
+  if(!email||!password)return;
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||email.length>254||password.length<16||password.length>128){
+    console.warn('AgriProfit account setup: invalid credentials configuration.');
+    return;
+  }
+  if(all('users').some(user=>user.email===email)){
+    console.warn('AgriProfit account setup: the configured account already exists.');
+    return;
+  }
+  create('users',{email,passwordHash:hash(password),role:'admin',displayName:'Operations',
+    district:'',state:'',profile:{}});
+  save('config',{id:'adminInitialized',createdAt:now()});
+}
 let initialized;
 function initialize(){
   if(!db&&!mongo)throw Object.assign(new Error('MongoDB is not configured.'),{status:503});
-  initialized??=Promise.resolve().then(()=>transaction(seed)).catch(error=>{initialized=undefined;throw error;});
+  initialized??=Promise.resolve().then(()=>transaction(()=>{seed();provisionInitialAdmin();})).catch(error=>{initialized=undefined;throw error;});
   return initialized;
 }
 
@@ -243,7 +260,7 @@ route('patch','/profiles/me',(_r,u,b)=>{
     if(key in b) u[key]=str(b[key],key,key==='bio'?500:300,['bio','phone'].includes(key));
   }
   if('avatarUrl' in b)u.avatarUrl=imageAddress(b.avatarUrl,'avatar');
-  for(const key of Object.keys(profiles[u.role])) {
+  for(const key of Object.keys(profiles[u.role]||{})) {
     const value=b.profile?.[key];
     if(key==='hubId'||value===undefined) continue;
     if(key==='crops'){
@@ -260,9 +277,12 @@ route('patch','/profiles/me',(_r,u,b)=>{
   save('users',u);
   return person(u.id,true);
 });
-route('get','/profiles/:id',(r)=>person(r.params.id));
+route('get','/profiles/:id',(r)=>{
+  check(get('users',r.params.id).role!=='admin','Record not found.',404);
+  return person(r.params.id);
+});
 route('get','/profiles/:id/reviews',(r)=>{
-  get('users',r.params.id);
+  check(get('users',r.params.id).role!=='admin','Record not found.',404);
   return reviewRows(r.params.id).map(({stars,comment,createdAt})=>({stars,comment,createdAt}));
 });
 
@@ -693,6 +713,28 @@ route('get','/analytics/government',(_r,u)=>{
     return {label,volumeKg:total(rows,'quantityKg'),tradePaise:total(rows,'grossPaise')};
   });
   return {completedOrders:orders.length,totalVolumeKg:total(orders,'quantityKg'),totalTradePaise:total(orders,'grossPaise'),procurementPaise:total(orders.filter(o=>o.buyerId===u.id),'grossPaise'),byCrop:groups('cropName'),byDistrict:groups('origin'),isSimulated:true};
+});
+route('get','/operations/overview',(_r,user)=>{
+  check(user.role==='admin','Record not found.',404);
+  const accounts=all('users').filter(account=>account.role!=='admin');
+  const listings=all('listings');
+  const orders=all('orders');
+  const orderCounts=Object.fromEntries(
+    ['pending','confirmed','inTransit','delivered','completed','cancelled','rejected'].map(
+      status=>[status,orders.filter(order=>order.status===status).length],
+    ),
+  );
+  return {
+    accounts:accounts.length,
+    listings:listings.filter(listing=>listing.status!=='closed').length,
+    openOrders:orderCounts.pending+orderCounts.confirmed+orderCounts.inTransit+orderCounts.delivered,
+    completedOrders:orderCounts.completed,
+    roleCounts:Object.fromEntries(roles.map(role=>[role,accounts.filter(account=>account.role===role).length])),
+    orderCounts,
+    recentAccounts:accounts.slice(0,10).map(({id,displayName,role,createdAt})=>({id,displayName,role,createdAt})),
+    recentOrders:orders.slice(0,10).map(({id,cropName,quantityKg,grossPaise,status,createdAt})=>
+      ({id,cropName,quantityKg,grossPaise,status,createdAt})),
+  };
 });
 app.use('/api',(_r,res)=>res.status(404).json({error:{code:'NOT_FOUND',message:'Endpoint not found.'}}));
 app.use(express.static(resolve('frontend/dist')));
