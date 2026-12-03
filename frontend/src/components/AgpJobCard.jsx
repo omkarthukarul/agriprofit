@@ -34,7 +34,7 @@ export function AgpJobCard({
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <span className={`px-3 py-1 rounded-full font-label text-label-sm ${leg.style}`}>
-              {leg.text}
+              {t(leg.text)}
             </span>
             <span className="font-mono text-mono-sm text-on-surface-muted">{job.id}</span>
           </div>
@@ -56,7 +56,7 @@ export function AgpJobCard({
 
         <div className="grid grid-cols-3 gap-3 pt-3 border-t border-outline">
           <div>
-            <span className="font-label text-label-sm text-on-surface-muted block">{t("Distance")}</span>
+            <span className="font-label text-label-sm text-on-surface-muted block">{t("Estimated distance")}</span>
             <span className="font-label text-label-lg agp-tabular">
               {job.distanceKm ? t("{arg0} km", { arg0: job.distanceKm }) : t("Est. corridor")}
             </span>
@@ -72,6 +72,12 @@ export function AgpJobCard({
             <AgpStatusBadge status={job.status} />
           </div>
         </div>
+
+        <p className="font-body text-label-sm text-on-surface-muted">
+          {job.distanceSource === 'openrouteservice'
+            ? t("Road estimate between district headquarters • © openrouteservice.org by HeiGIT · © OpenStreetMap contributors")
+            : t("Illustrative route estimate")}
+        </p>
 
         {capacityInsufficient ? (
           <div className="p-2.5 rounded-md bg-warning-container text-on-warning-container text-label-sm flex items-center gap-2">

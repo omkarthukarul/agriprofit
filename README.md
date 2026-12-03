@@ -27,10 +27,11 @@ Set the following server-side variables on Vercel. Keep provider credentials in 
 | --- | --- |
 | `MONGODB_URI` | Required for the hosted marketplace, accounts and transaction state. MongoDB must support transactions. |
 | `MONGODB_DB` | Optional database name. Defaults to `agriprofit`. |
-| `DATA_GOV_API_KEY` | Fetch reported AGMARKNET modal mandi prices from the Government of India's data.gov.in API. Results show market, reporting date, and source. |
 | `OPENROUTESERVICE_API_KEY` | Obtain road distance and time estimates between supported Maharashtra district headquarters. The provider receives public coordinates. |
 
-When the mandi provider is unavailable, production shows no reported price for that query. The optimizer can still compare the listing's asking price and clearly labeled illustrative route estimates. Stale observations are excluded from price-based ranking. Transport tariffs and settlement are estimates, and the app records no real payments. Road figures supplied by OpenRouteService represent district-to-district estimates. Map data © OpenStreetMap contributors, routing © openrouteservice.org by HeiGIT.
+Market benchmarks come from a bundled snapshot of the [Maharashtra State Agricultural Marketing Board report](https://www.msamb.com/Sakal.aspx), downloaded on 3 December 2026. The snapshot preserves the latest reported value per selected Maharashtra crop and market. Where several grades appear for that date, it selects the one with the largest arrivals. The data file stores the board's average rupees per quintal; the server converts this to paise per kilogram and supplies the reporting date, variety and source link. Reports four days old or older stay visible as historical references and are excluded from optimizer ranking. The listing's asking price remains available for comparison.
+
+OpenRouteService estimates are between district headquarters. Transport tariffs and settlement are estimates. Map data © OpenStreetMap contributors, routing © openrouteservice.org by HeiGIT.
 
 Hosted public registration supports farmers, wholesalers, and delivery partners. Provision verified government or hub staff on a trusted machine with access to the target MongoDB database. The command reads the new account password from standard input and rejects duplicate emails.
 

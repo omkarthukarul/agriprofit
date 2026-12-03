@@ -1,0 +1,248 @@
+{
+  "source": "MSAMB market report",
+  "sourceUrl": "https://www.msamb.com/Sakal.aspx",
+  "importedOn": "2026-12-03",
+  "state": "Maharashtra",
+  "observations": [
+    {
+      "cropName": "Okra",
+      "marketName": "Mumbai APMC",
+      "district": "Mumbai",
+      "variety": "No. 1",
+      "date": "2026-12-03",
+      "averageRupeesPerQuintal": 5300
+    },
+    {
+      "cropName": "Okra",
+      "marketName": "Nagpur APMC",
+      "district": "Nagpur",
+      "variety": "Local",
+      "date": "2026-12-03",
+      "averageRupeesPerQuintal": 4125
+    },
+    {
+      "cropName": "Okra",
+      "marketName": "Nashik APMC",
+      "district": "Nashik",
+      "variety": "Hybrid",
+      "date": "2026-12-03",
+      "averageRupeesPerQuintal": 2500
+    },
+    {
+      "cropName": "Okra",
+      "marketName": "Pune APMC",
+      "district": "Pune",
+      "variety": "Local",
+      "date": "2026-12-03",
+      "averageRupeesPerQuintal": 4000
+    },
+    {
+      "cropName": "Okra",
+      "marketName": "Ratnagiri APMC",
+      "district": "Ratnagiri",
+      "variety": "नं. २",
+      "date": "2026-12-03",
+      "averageRupeesPerQuintal": 6000
+    },
+    {
+      "cropName": "Okra",
+      "marketName": "Solapur APMC",
+      "district": "Solapur",
+      "variety": "Local",
+      "date": "2026-12-03",
+      "averageRupeesPerQuintal": 4000
+    },
+    {
+      "cropName": "Onion",
+      "marketName": "Lasalgaon APMC",
+      "district": "Nashik",
+      "variety": "Red",
+      "date": "2026-12-02",
+      "averageRupeesPerQuintal": 3225
+    },
+    {
+      "cropName": "Onion",
+      "marketName": "Nagpur APMC",
+      "district": "Nagpur",
+      "variety": "Red",
+      "date": "2026-12-03",
+      "averageRupeesPerQuintal": 3750
+    },
+    {
+      "cropName": "Onion",
+      "marketName": "Nashik APMC",
+      "district": "Nashik",
+      "variety": "Pol",
+      "date": "2026-12-02",
+      "averageRupeesPerQuintal": 3000
+    },
+    {
+      "cropName": "Onion",
+      "marketName": "Pune APMC",
+      "district": "Pune",
+      "variety": "Local",
+      "date": "2026-12-03",
+      "averageRupeesPerQuintal": 2600
+    },
+    {
+      "cropName": "Onion",
+      "marketName": "Solapur APMC",
+      "district": "Solapur",
+      "variety": "Red",
+      "date": "2026-12-02",
+      "averageRupeesPerQuintal": 2400
+    },
+    {
+      "cropName": "Pearl Millet",
+      "marketName": "Mumbai APMC",
+      "district": "Mumbai",
+      "variety": "Local",
+      "date": "2026-12-03",
+      "averageRupeesPerQuintal": 3450
+    },
+    {
+      "cropName": "Pearl Millet",
+      "marketName": "Pune APMC",
+      "district": "Pune",
+      "variety": "Mahyco",
+      "date": "2026-12-03",
+      "averageRupeesPerQuintal": 4700
+    },
+    {
+      "cropName": "Pigeon Pea",
+      "marketName": "Nagpur APMC",
+      "district": "Nagpur",
+      "variety": "Red",
+      "date": "2026-12-03",
+      "averageRupeesPerQuintal": 8150
+    },
+    {
+      "cropName": "Pigeon Pea",
+      "marketName": "Solapur APMC",
+      "district": "Solapur",
+      "variety": "Red",
+      "date": "2026-12-02",
+      "averageRupeesPerQuintal": 9750
+    },
+    {
+      "cropName": "Rice",
+      "marketName": "Mumbai APMC",
+      "district": "Mumbai",
+      "variety": "Local",
+      "date": "2026-12-03",
+      "averageRupeesPerQuintal": 5900
+    },
+    {
+      "cropName": "Rice",
+      "marketName": "Nagpur APMC",
+      "district": "Nagpur",
+      "variety": "चिनोर",
+      "date": "2026-12-03",
+      "averageRupeesPerQuintal": 7425
+    },
+    {
+      "cropName": "Rice",
+      "marketName": "Pune APMC",
+      "district": "Pune",
+      "variety": "Masura",
+      "date": "2026-12-03",
+      "averageRupeesPerQuintal": 3700
+    },
+    {
+      "cropName": "Rice",
+      "marketName": "Solapur APMC",
+      "district": "Solapur",
+      "variety": "Masura",
+      "date": "2026-12-03",
+      "averageRupeesPerQuintal": 4750
+    },
+    {
+      "cropName": "Tomato",
+      "marketName": "Mumbai APMC",
+      "district": "Mumbai",
+      "variety": "No. 1",
+      "date": "2026-12-03",
+      "averageRupeesPerQuintal": 1500
+    },
+    {
+      "cropName": "Tomato",
+      "marketName": "Nagpur APMC",
+      "district": "Nagpur",
+      "variety": "Vaishali",
+      "date": "2026-12-03",
+      "averageRupeesPerQuintal": 2375
+    },
+    {
+      "cropName": "Tomato",
+      "marketName": "Nashik APMC",
+      "district": "Nashik",
+      "variety": "Hybrid",
+      "date": "2026-12-02",
+      "averageRupeesPerQuintal": 650
+    },
+    {
+      "cropName": "Tomato",
+      "marketName": "Pune APMC",
+      "district": "Pune",
+      "variety": "Local",
+      "date": "2026-12-03",
+      "averageRupeesPerQuintal": 700
+    },
+    {
+      "cropName": "Tomato",
+      "marketName": "Ratnagiri APMC",
+      "district": "Ratnagiri",
+      "variety": "No. 1",
+      "date": "2026-12-03",
+      "averageRupeesPerQuintal": 800
+    },
+    {
+      "cropName": "Tomato",
+      "marketName": "Solapur APMC",
+      "district": "Solapur",
+      "variety": "Vaishali",
+      "date": "2026-12-03",
+      "averageRupeesPerQuintal": 800
+    },
+    {
+      "cropName": "Wheat",
+      "marketName": "Lasalgaon APMC",
+      "district": "Nashik",
+      "variety": "2189",
+      "date": "2026-12-02",
+      "averageRupeesPerQuintal": 3000
+    },
+    {
+      "cropName": "Wheat",
+      "marketName": "Mumbai APMC",
+      "district": "Mumbai",
+      "variety": "Local",
+      "date": "2026-12-03",
+      "averageRupeesPerQuintal": 4250
+    },
+    {
+      "cropName": "Wheat",
+      "marketName": "Nagpur APMC",
+      "district": "Nagpur",
+      "variety": "Sharbati",
+      "date": "2026-12-03",
+      "averageRupeesPerQuintal": 3725
+    },
+    {
+      "cropName": "Wheat",
+      "marketName": "Pune APMC",
+      "district": "Pune",
+      "variety": "Sharbati",
+      "date": "2026-12-03",
+      "averageRupeesPerQuintal": 5950
+    },
+    {
+      "cropName": "Wheat",
+      "marketName": "Solapur APMC",
+      "district": "Solapur",
+      "variety": "Sharbati",
+      "date": "2026-12-03",
+      "averageRupeesPerQuintal": 3780
+    }
+  ]
+}

@@ -119,7 +119,7 @@ export async function agpUpdateListing(id, patch, { isDemoSession = false } = {}
 export async function agpGetMandiPrices(query = {}, { isDemoSession = false } = {}) {
   return agpWithFallback({
     isDemoSession,
-    liveCall: () => agpApiRequest('/mandi-prices', { query }),
+    liveCall: () => agpApiRequest('/mandi-prices', { query: { limit: 50, ...query } }),
     mockCall: () => agpDemoStore.getMandiPrices(query),
   });
 }
@@ -180,10 +180,25 @@ export async function agpTransitionOrder(id, action, { isDemoSession = false, op
   });
 }
 
+async function agpGetJobPages(query) {
+  if (query.page !== undefined || query.limit !== undefined) {
+    return agpApiRequest('/delivery-jobs', { query, preserveEnvelope: true });
+  }
+  const first = await agpApiRequest('/delivery-jobs', { query: { ...query, page: 1, limit: 50 }, preserveEnvelope: true });
+  const data = [...first.data];
+  const total = first.meta?.total ?? data.length;
+  const pages = Math.ceil(total / (first.meta?.limit || 50));
+  for (let page = 2; page <= pages; page += 1) {
+    const next = await agpApiRequest('/delivery-jobs', { query: { ...query, page, limit: 50 }, preserveEnvelope: true });
+    data.push(...next.data);
+  }
+  return { data, meta: { ...first.meta, total } };
+}
+
 export async function agpGetDeliveryJobs(query = {}, { isDemoSession = false, actorUser } = {}) {
   return agpWithFallback({
     isDemoSession,
-    liveCall: () => agpApiRequest('/delivery-jobs', { query, preserveEnvelope: true }),
+    liveCall: () => agpGetJobPages(query),
     mockCall: () => agpDemoStore.getDeliveryJobs(actorUser, query),
   });
 }

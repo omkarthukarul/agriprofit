@@ -219,6 +219,7 @@ export function AgpProfitComparison({
                   <AgpSourceBadge
                     source={opt.marketPriceSource === 'listing' ? t("Listing price") : opt.marketPriceSource}
                     observedAt={opt.marketPriceObservedAt}
+                    sourceUrl={opt.marketPriceSourceUrl}
                     isSimulated={opt.marketPriceIsSimulated}
                   />
                 ) : null}

@@ -229,7 +229,7 @@ export function AgpFarmerDashboardPage() {
               <div>
                 <h2 className="font-title text-title-lg text-on-surface">{t("Mandi Reference Prices")}</h2>
                 <p className="font-body text-body-md text-on-surface-muted">
-                  {t("Benchmark regional rates for comparison")}
+                  {t("Published wholesale prices by market and date")}
                 </p>
               </div>
               {mandiPrices.some((price) => price.isSimulated) ? <AgpSourceBadge source={t("Demo reference prices")} isSimulated /> : null}

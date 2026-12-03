@@ -7,6 +7,7 @@ import {
   agpRoleHomePath,
 } from '../utils/agpFormatters.js';
 import { AgpApiError, agpApiRequest } from '../services/agpApiRequest.js';
+import { agpGetDeliveryJobs } from '../services/agpPlatformService.js';
 import { AgpProfileCard } from '../components/AgpProfileCard.jsx';
 import { AgpRatingSummary } from '../components/AgpRatingSummary.jsx';
 import { AgpProfitComparison } from '../components/AgpProfitComparison.jsx';
@@ -69,6 +70,25 @@ describe('agpApiRequest client', () => {
       data: [{ id: 'lst-1' }],
       meta: { page: 1, limit: 20, total: 1 },
     });
+  });
+
+  test('delivery lists retain jobs from later pages', async () => {
+    const response = (data, page) => ({
+      ok: true,
+      headers: { get: () => 'application/json' },
+      json: async () => ({ data, meta: { page, limit: 50, total: 51 } }),
+    });
+    globalThis.fetch = vi.fn()
+      .mockResolvedValueOnce(response(Array.from({ length: 50 }, (_, i) => ({ id: i + 1 })), 1))
+      .mockResolvedValueOnce(response([{ id: 51 }], 2));
+
+    const result = await agpGetDeliveryJobs({ mine: true });
+    expect(result.data).toHaveLength(51);
+    expect(result.data.at(-1)).toEqual({ id: 51 });
+    expect(globalThis.fetch.mock.calls.map(([url]) => url)).toEqual([
+      '/api/delivery-jobs?mine=true&page=1&limit=50',
+      '/api/delivery-jobs?mine=true&page=2&limit=50',
+    ]);
   });
 
   test('maps structured API errors to AgpApiError', async () => {

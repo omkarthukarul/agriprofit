@@ -19,7 +19,7 @@ test('role flows, stock reservations, delivery, ratings and restart persistence 
   let server;
   async function start(configureAdmin=true){
     let startupErrors='';
-    server=spawn(process.execPath,['server/index.js'],{env:{...process.env,MONGODB_URI:qaMongoUri,MONGODB_DB:database,VERCEL:'',DATA_GOV_API_KEY:'',OPENROUTESERVICE_API_KEY:'',PORT:String(port),AGRIPROFIT_DB:join(folder,'test.sqlite'),AGRIPROFIT_DEMO:'1',AGP_ADMIN_EMAIL:configureAdmin?account.email:'',AGP_ADMIN_PASSWORD:configureAdmin?account.password:''},stdio:['ignore','ignore','pipe']});
+    server=spawn(process.execPath,['server/index.js'],{env:{...process.env,MONGODB_URI:qaMongoUri,MONGODB_DB:database,VERCEL:'',OPENROUTESERVICE_API_KEY:'',PORT:String(port),AGRIPROFIT_DB:join(folder,'test.sqlite'),AGRIPROFIT_DEMO:'1',AGP_ADMIN_EMAIL:configureAdmin?account.email:'',AGP_ADMIN_PASSWORD:configureAdmin?account.password:''},stdio:['ignore','ignore','pipe']});
     server.stderr.on('data',chunk=>{startupErrors=(startupErrors+chunk).slice(-1200);});
     for(let i=0;i<(qaMongoUri?360:60);i++){
       if(server.exitCode!==null)break;

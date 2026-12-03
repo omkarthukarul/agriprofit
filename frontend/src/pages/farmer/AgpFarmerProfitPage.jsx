@@ -240,7 +240,7 @@ export function AgpFarmerProfitPage() {
               <tbody className="divide-y divide-outline text-body-md">
                 {mandiPrices.map((mp) => (
                   <tr key={mp.id}>
-                    <td className="py-3 pr-4 font-label"><AgpPublicText text={mp.cropName} /></td>
+                    <td className="py-3 pr-4 font-label"><AgpPublicText text={mp.cropName} />{mp.variety ? <span className="block text-sm text-on-surface-muted">{mp.variety}</span> : null}</td>
                     <td className="py-3 pr-4">{mp.marketName}</td>
                     <td className="py-3 pr-4 text-on-surface-muted">
                       {mp.district}, {mp.state}
@@ -264,7 +264,7 @@ export function AgpFarmerProfitPage() {
               >
                 <div>
                   <span className="font-title text-title-md text-on-surface block">
-                    <AgpPublicText text={mp.cropName} />
+                    <AgpPublicText text={mp.cropName} /> {mp.variety ? <span className="text-sm text-on-surface-muted">· {mp.variety}</span> : null}
                   </span>
                   <span className="font-body text-label-sm text-on-surface-muted">
                     {mp.marketName} • {agpFormatDate(mp.observedAt)}

@@ -1,5 +1,6 @@
 import { useAgpTranslation } from '../../i18n/AgpI18n.jsx';
 import { useCallback, useEffect, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { AgpAppShell } from '../../layouts/AgpAppShell.jsx';
 import { AgpDataState } from '../../components/AgpDataState.jsx';
 import { AgpJobCard } from '../../components/AgpJobCard.jsx';
@@ -11,6 +12,7 @@ import {
 
 export function AgpDeliveryJobsPage() {
   const { t } = useAgpTranslation();
+  const navigate = useNavigate();
   const { user, isDemoSession, logout, dataSource, setDataSource } = useAgpAuth();
 
   const [status, setStatus] = useState('loading');
@@ -42,18 +44,21 @@ export function AgpDeliveryJobsPage() {
   }, [loadJobs]);
 
   async function handleAccept(job) {
+    if (busyId) return;
     setActionError('');
     setBusyId(job.id);
     try {
       await agpAcceptDeliveryJob(job.id, { isDemoSession, actorUser: user });
-      await loadJobs();
+      navigate('/app/delivery/my-jobs');
     } catch (err) {
-      setActionError(err?.message || 'Unable to accept job.');
+      setActionError(err?.message || t('Unable to accept job.'));
+      if (err?.status === 409) await loadJobs();
     } finally {
       setBusyId(null);
     }
   }
 
+  const needsCapacity = !(user?.profile?.capacityKg > 0);
   const filtered = jobs.filter((j) => (legFilter === 'all' ? true : j.legType === legFilter));
 
   return (
@@ -63,10 +68,12 @@ export function AgpDeliveryJobsPage() {
       pageSubtitle={t("Atomic first-come-first-served dispatch board")}
       dataSource={dataSource}
       onLogout={logout}
+      headerAction={<button type="button" disabled={status === 'loading' || Boolean(busyId)} onClick={loadJobs}
+        className="min-h-[44px] rounded-md border border-outline px-3 font-semibold disabled:opacity-50">{t('Refresh jobs')}</button>}
     >
       <div className="flex items-center gap-2 overflow-x-auto pb-1">
         {[
-          { id: 'all', label: `All (${jobs.length})` },
+          { id: 'all', label: t('All ({count})', { count: jobs.length }) },
           { id: 'direct', label: 'Direct' },
           { id: 'firstMile', label: 'Farm-to-Hub' },
           { id: 'lastMile', label: 'Hub-to-Buyer' },
@@ -81,7 +88,7 @@ export function AgpDeliveryJobsPage() {
                 : 'bg-surface-card border border-outline text-on-surface hover:bg-surface-subtle'
             }`}
           >
-            {tab.label}
+            {t(tab.label)}
           </button>
         ))}
       </div>
@@ -96,8 +103,9 @@ export function AgpDeliveryJobsPage() {
         status={status === 'success' && filtered.length === 0 ? 'empty' : status}
         error={error}
         onRetry={loadJobs}
-        emptyTitle={t("No open delivery jobs")}
-        emptyDescription={t("Check back soon as farmers confirm bulk orders or hubs dispatch last-mile consignments.")}
+        emptyTitle={needsCapacity ? t('Add your vehicle capacity') : t("No open delivery jobs")}
+        emptyDescription={needsCapacity ? t('Set your vehicle capacity in Profile to see eligible jobs.') : t('Check back soon as farmers confirm bulk orders or hubs dispatch last-mile consignments.')}
+        emptyAction={needsCapacity ? <Link to="/app/profile" className="inline-flex min-h-[44px] items-center rounded-md bg-accent px-4 font-semibold text-on-accent">{t('Open profile')}</Link> : null}
       >
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {filtered.map((job) => (

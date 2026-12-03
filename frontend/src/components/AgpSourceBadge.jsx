@@ -23,7 +23,7 @@ export function AgpSourceBadge({
         ? t('{source} • Simulated', { source: t(source) })
         : t('Simulated Estimate (Demo)')
     : t(source === 'live' ? 'Live Verified API' : source);
-  const officialSource = !simulated && typeof sourceUrl === 'string' && sourceUrl.startsWith('https://www.data.gov.in/');
+  const officialSource = !simulated && typeof sourceUrl === 'string' && sourceUrl === 'https://www.msamb.com/Sakal.aspx';
 
 
   return (

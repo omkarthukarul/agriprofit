@@ -5,7 +5,7 @@ import { mkdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { mongoStore } from './mongo.js';
-import { getMandiPrices } from './market-data.js';
+import { getMandiPrices, marketSnapshot } from './market-data.js';
 import { loadRoadMetrics } from './road-routing.js';
 
 const app = express();
@@ -231,9 +231,9 @@ app.use('/api',(req,res,next)=>{
   next();
 });
 route('get','/health',()=>({
-  status:'ok',database:mongo?'mongodb':'sqlite',demoMode,
+  status:'ok',database:mongo?'mongodb':'sqlite',demoMode,marketSnapshot,
   providers:{
-    mandi:Boolean(process.env.DATA_GOV_API_KEY?.trim()),
+    mandi:false,
     roadRouting:Boolean(process.env.OPENROUTESERVICE_API_KEY?.trim()),
   },
 }),{public:true});
@@ -343,10 +343,10 @@ const observations=[
   {cropName:'Tomato',market:'Nashik APMC',district:'Nashik',pricePerKgPaise:3200},
   {cropName:'Toor Dal',market:'Pune APMC',district:'Pune',pricePerKgPaise:8800},
 ].map((p,index)=>({...p,marketName:p.market,id:'price-'+index,state:'Maharashtra',observedAt:'2026-12-03T04:30:00Z',source:'demo',isSimulated:true}));
-const marketFixtures=demoMode||process.env.AGRIPROFIT_MARKET_FIXTURES==='1'?observations:[];
-route('get','/mandi-prices',(_r,_u,_b,prices)=>prices,{
-  prepare:r=>()=>getMandiPrices({cropName:r.query.cropName,state:r.query.state},{fixtures:marketFixtures}),
-});
+const marketFixtures=demoMode||process.env.AGRIPROFIT_MARKET_FIXTURES==='1'?observations:undefined;
+route('get','/mandi-prices',r=>getMandiPrices({
+  cropName:r.query.cropName,state:r.query.state,
+},{fixtures:marketFixtures}));
 function orderDestination(order){
   const customer=get('users',order.buyerId);
   const district=order.destinationDistrict!==order.destination?order.destinationDistrict:null;
@@ -429,10 +429,8 @@ function profitPreparation(_r,user,b){
   const targetRoad=roadLookup(listing,target);
   const hub=get('hubs','sahyadri');
   return async ()=>{
-    const [roads,prices]=await Promise.all([
-      targetRoad(),
-      getMandiPrices({cropName:listing.cropName,state:listing.state},{fixtures:marketFixtures}),
-    ]);
+    const roads=await targetRoad();
+    const prices=getMandiPrices({cropName:listing.cropName,state:listing.state},{fixtures:marketFixtures});
     const reported=prices.filter(price=>!price.isSimulated&&price.isStale===false&&price.district);
     const fixtures=prices.filter(price=>price.isSimulated&&price.district);
     // Keep the newest report per market before ranking market prices.
@@ -471,7 +469,7 @@ route('post','/optimizer/profit',(_r,u,b,prepared)=>{
       deadline,price,directOnly:sameDistrict,prefix:price===regional||sameDistrict?'':'fixture-'+index+'-',
     }));
   }
-  return rankedQuote(options,markets.length?'live':fixtures.length?'fixture':'unavailable',roads.reason);
+  return rankedQuote(options,markets.length?'snapshot':fixtures.length?'fixture':'unavailable',roads.reason);
 },{prepare:profitPreparation});
 route('post','/optimizer/routes',(_r,_u,b,prepared)=>{
   const listing=get('listings',b.listingId);
