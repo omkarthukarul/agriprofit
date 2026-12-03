@@ -6,25 +6,40 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { setTimeout as wait } from 'node:timers/promises';
+import { MongoClient } from 'mongodb';
 
-test('five roles, stock reservation, samples, direct and hub delivery, ratings and persistence',async t=>{
+const qaMongoUri=process.env.AGRIPROFIT_QA_MONGODB_URI||'';
+
+test('role flows, stock reservations, delivery, ratings and restart persistence ('+(qaMongoUri?'MongoDB':'SQLite')+')',async t=>{
   const folder=await mkdtemp(join(tmpdir(),'agriprofit-'));
-  const port=3017;
+  const database='agriprofit_qa_'+randomBytes(12).toString('hex');
+  const port=Number(process.env.AGRIPROFIT_QA_PORT)||3017;
   const url='http://127.0.0.1:'+port+'/api';
   const account = {email:'test-operations@example.invalid',password:randomBytes(24).toString('hex')};
   let server;
   async function start(configureAdmin=true){
-    server=spawn(process.execPath,['server/index.js'],{env:{...process.env,PORT:String(port),AGRIPROFIT_DB:join(folder,'test.sqlite'),AGRIPROFIT_DEMO:'1',AGP_ADMIN_EMAIL:configureAdmin?account.email:'',AGP_ADMIN_PASSWORD:configureAdmin?account.password:''},stdio:'ignore'});
-    for(let i=0;i<60;i++){
-      try{if((await fetch(url+'/health')).ok)return;}catch{}
+    let startupErrors='';
+    server=spawn(process.execPath,['server/index.js'],{env:{...process.env,MONGODB_URI:qaMongoUri,MONGODB_DB:database,VERCEL:'',DATA_GOV_API_KEY:'',OPENROUTESERVICE_API_KEY:'',PORT:String(port),AGRIPROFIT_DB:join(folder,'test.sqlite'),AGRIPROFIT_DEMO:'1',AGP_ADMIN_EMAIL:configureAdmin?account.email:'',AGP_ADMIN_PASSWORD:configureAdmin?account.password:''},stdio:['ignore','ignore','pipe']});
+    server.stderr.on('data',chunk=>{startupErrors=(startupErrors+chunk).slice(-1200);});
+    for(let i=0;i<(qaMongoUri?360:60);i++){
+      if(server.exitCode!==null)break;
+      try{if((await fetch(url+'/health',{signal:AbortSignal.timeout(1000)})).ok)return;}catch{}
       await wait(50);
     }
-    throw new Error('Test API did not start.');
+    throw new Error('Test API did not start. '+startupErrors);
   }
   async function stop(){
     if(server?.exitCode===null&&server.signalCode===null) await new Promise(resolve=>{server.once('exit',resolve);server.kill();});
   }
-  t.after(async()=>{await stop();await rm(folder,{recursive:true,force:true});});
+  t.after(async()=>{
+    await stop();
+    try{
+      if(qaMongoUri){
+        const cleanup=new MongoClient(qaMongoUri,{serverSelectionTimeoutMS:6000});
+        try{ await cleanup.db(database).dropDatabase(); }finally{ await cleanup.close(); }
+      }
+    }finally{ await rm(folder,{recursive:true,force:true}); }
+  });
   await start();
   async function request(path,token,body,method=body?'POST':'GET'){
     const res=await fetch(url+path,{method,headers:{...(token?{Authorization:'Bearer '+token}:{}),...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined});
@@ -72,6 +87,9 @@ test('five roles, stock reservation, samples, direct and hub delivery, ratings a
   assert.equal(listing.imageUrl,'https://example.com/okra.jpg');
   assert.deepEqual((await req('/listings?search=QA-101&category=vegetables&district=nashik&minQuantityKg=950',wholesaler)).map(({id})=>id),[listing.id]);
   assert.ok((await req('/listings/districts',wholesaler)).includes('Nashik'));
+  const firstSample=await req('/samples',wholesaler,{listingId:listing.id},201);
+  await req('/samples/'+firstSample.id+'/status',wholesaler,{status:'rejected'},409);
+  await req('/samples/'+firstSample.id+'/status',farmer,{status:'rejected'});
   const sample=await req('/samples',wholesaler,{listingId:listing.id},201);
   for(const [status,token] of [['accepted',farmer],['sent',farmer],['approved',wholesaler]]) await req('/samples/'+sample.id+'/status',token,{status});
   assert.equal((await req('/orders',wholesaler)).length,0);
@@ -80,7 +98,13 @@ test('five roles, stock reservation, samples, direct and hub delivery, ratings a
   assert.equal((await req('/listings/'+listing.id,farmer)).availableKg,300);
   await req('/orders/'+order.id,government,undefined,403);
   await req('/orders/'+order.id+'/complete',wholesaler,{},409);
+  await req('/orders/'+order.id+'/route-options',wholesaler,undefined,403);
+  await req('/listings/'+listing.id,farmer,{pricePerKgPaise:4500},200,'PATCH');
+  const preview=await req('/orders/'+order.id+'/route-options',farmer);
+  assert.deepEqual(preview.options.map(({id})=>id).sort(),['direct','hub']);
+  assert.ok(preview.options.every(option=>option.feasible&&option.grossPaise===700*3000));
   const confirm=await req('/orders/'+order.id+'/confirm',farmer,{routeId:'direct'});
+  await req('/orders/'+order.id+'/route-options',farmer,undefined,409);
   const unassigned=await req('/delivery-jobs',deliveryPartner);
   assert.ok(unassigned.some(({id})=>id===confirm.jobs[0].id));
   assert.ok(!JSON.stringify(unassigned).includes('Private receiving dock'));
@@ -100,10 +124,13 @@ test('five roles, stock reservation, samples, direct and hub delivery, ratings a
     await req('/reviews',token,body,201);
     await req('/reviews',token,body,409);
   }
+  await req('/reviews',farmer,{orderId:order.id,recipientId:'farmer',contextKey:'trade',stars:5},403);
+  await req('/reviews',government,{orderId:order.id,recipientId:'farmer',contextKey:'trade',stars:5},403);
   const hubOrder=await req('/orders',government,{listingId:'onion',quantityKg:1000},201);
   const hubConfirmed=await req('/orders/'+hubOrder.id+'/confirm',farmer,{routeId:'hub'});
   await req('/hub/dispatch',hubManager,{orderId:hubOrder.id},404);
   await deliver(hubConfirmed.jobs[0]);
+  await req('/orders/'+hubOrder.id+'/cancel',government,{},409);
   await req('/orders/'+hubOrder.id+'/complete',government,{},409);
   await req('/hub/receive',hubManager,{orderId:hubOrder.id,quantityKg:999,qualityStatus:'accepted'},400);
   const held=await req('/hub/receive',hubManager,{orderId:hubOrder.id,quantityKg:990,qualityStatus:'rejected',inspectionNote:'Short shipment'});
@@ -138,6 +165,7 @@ test('five roles, stock reservation, samples, direct and hub delivery, ratings a
   assert.equal((await req('/listings/'+listing.id,farmer)).availableKg,300);
   await req('/auth/logout',secondPartner.token,{});
   await req('/auth/me',secondPartner.token,undefined,401);
+  await req('/requirements',wholesaler,{cropName:'Millet',quantityKg:1200,district:'Pune',deadline:'2099-12-31'},403);
   await req('/requirements',government,{cropName:'Millet',quantityKg:1200,district:'Pune',deadline:'2099-12-31'},201);
   await stop();await start(false);
   const persistedAdmin=await req('/auth/login',null,account);

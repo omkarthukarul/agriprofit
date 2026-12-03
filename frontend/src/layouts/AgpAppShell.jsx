@@ -215,13 +215,13 @@ export function AgpAppShell({
           <div className="flex items-center gap-2 shrink-0">
             <Link
               to="/app/profile"
-              aria-label={t("Open profile")}
+              aria-label={t("{name} – Open profile", { name: user?.avatarUrl ? user.displayName : agpGetInitials(user?.displayName) })}
               className="w-11 h-11 flex items-center justify-center"
             >
               {user?.avatarUrl ? (
                 <img
                   src={user.avatarUrl}
-                  alt={user.displayName}
+                  alt=""
                   className="w-9 h-9 rounded-full object-cover border border-accent"
                 />
               ) : (

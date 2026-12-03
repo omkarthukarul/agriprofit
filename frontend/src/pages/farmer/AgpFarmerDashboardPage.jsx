@@ -22,6 +22,7 @@ import {
   agpGetListings,
   agpGetMandiPrices,
   agpGetOrders,
+  agpGetRequirements,
   agpRunProfitOptimizer,
 } from '../../services/agpPlatformService.js';
 import {
@@ -40,6 +41,7 @@ export function AgpFarmerDashboardPage() {
   const [listings, setListings] = useState([]);
   const [orders, setOrders] = useState([]);
   const [mandiPrices, setMandiPrices] = useState([]);
+  const [requirements, setRequirements] = useState([]);
   const [ordersSource, setOrdersSource] = useState('live');
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [quote, setQuote] = useState(null);
@@ -48,16 +50,18 @@ export function AgpFarmerDashboardPage() {
     setStatus('loading');
     setError(null);
     try {
-      const [listingsRes, ordersRes, mandiRes] = await Promise.all([
+      const [listingsRes, ordersRes, mandiRes, requirementsRes] = await Promise.all([
         agpGetListings({ mine: 'true' }, { isDemoSession }),
         agpGetOrders({}, { isDemoSession, actorUser: user }),
         agpGetMandiPrices({ state: user?.state }, { isDemoSession }),
+        agpGetRequirements({ isDemoSession }),
       ]);
       setListings(listingsRes.data || []);
       setOrders(ordersRes.data || []);
       setMandiPrices(mandiRes.data || []);
+      setRequirements(requirementsRes.data || []);
       setOrdersSource(ordersRes.dataSource || 'live');
-      const hasAnyDemo = [listingsRes, ordersRes, mandiRes].some(
+      const hasAnyDemo = [listingsRes, ordersRes, mandiRes, requirementsRes].some(
         (r) => r.dataSource === 'demo-mock',
       );
       setDataSource(hasAnyDemo ? 'demo-mock' : 'live');
@@ -253,6 +257,26 @@ export function AgpFarmerDashboardPage() {
               ))}
             </div>
           </article>
+        </section>
+
+        <section className="bg-surface-card border border-outline rounded-lg p-5 shadow-card">
+          <h2 className="font-title text-title-lg text-on-surface">{t("Open procurement requirements")}</h2>
+          {requirements.length ? (
+            <ul className="mt-2 divide-y divide-outline">
+              {requirements.map((requirement) => (
+                <li key={requirement.id} className="flex flex-wrap justify-between gap-2 py-3">
+                  <div>
+                    <p className="font-semibold break-words">{requirement.cropName}</p>
+                    <p className="text-on-surface-muted">{requirement.district}</p>
+                  </div>
+                  <div className="text-sm">
+                    <p>{agpFormatKg(requirement.quantityKg)}</p>
+                    <p>{t("Due {date}", { date: agpFormatDate(requirement.deadline) })}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          ) : <p className="mt-2 text-on-surface-muted">{t("No open procurement requirements.")}</p>}
         </section>
 
         {/* Active Listings Preview + Recent Orders */}

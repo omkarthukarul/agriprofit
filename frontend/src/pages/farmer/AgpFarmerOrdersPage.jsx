@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { AgpAppShell } from '../../layouts/AgpAppShell.jsx';
 import { AgpDataState } from '../../components/AgpDataState.jsx';
 import { AgpOrderCard } from '../../components/AgpOrderCard.jsx';
+import { AgpConfirmOrderModal } from '../../components/AgpConfirmOrderModal.jsx';
 import { AgpReviewModal } from '../../components/AgpReviewModal.jsx';
 import { useAgpAuth } from '../../hooks/useAgpAuth.js';
 import {
@@ -26,6 +27,7 @@ export function AgpFarmerOrdersPage() {
   const [orders, setOrders] = useState([]);
   const [statusFilter, setStatusFilter] = useState('all');
   const [reviewOrder, setReviewOrder] = useState(null);
+  const [routeOrder, setRouteOrder] = useState(null);
 
   const loadOrders = useCallback(async () => {
     setStatus('loading');
@@ -48,13 +50,19 @@ export function AgpFarmerOrdersPage() {
     loadOrders();
   }, [loadOrders]);
 
-  async function handleOrderAction(order, action) {
+  async function handleOrderAction(order, action, optionId) {
+    if (action === 'confirm' && !optionId) {
+      setRouteOrder(order);
+      return;
+    }
     setActionError('');
     setBusyAction(`${order.id}:${action}`);
     try {
-      await agpTransitionOrder(order.id, action, { isDemoSession });
+      await agpTransitionOrder(order.id, action, { isDemoSession, optionId });
+      if (action === 'confirm') setRouteOrder(null);
       await loadOrders();
     } catch (err) {
+      if (action === 'confirm') throw err;
       setActionError(err?.message || `Failed to ${action} order.`);
     } finally {
       setBusyAction(null);
@@ -121,6 +129,15 @@ export function AgpFarmerOrdersPage() {
         </div>
       </AgpDataState>
 
+      {routeOrder ? (
+        <AgpConfirmOrderModal
+          key={routeOrder.id}
+          order={routeOrder}
+          isDemoSession={isDemoSession}
+          onClose={() => setRouteOrder(null)}
+          onConfirm={(optionId) => handleOrderAction(routeOrder, 'confirm', optionId)}
+        />
+      ) : null}
       <AgpReviewModal
         isOpen={Boolean(reviewOrder)}
         order={reviewOrder}

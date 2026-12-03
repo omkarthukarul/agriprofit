@@ -525,6 +525,30 @@ function parseDate(value,label){
   check(Number.isFinite(timestamp)&&timestamp>Date.now(),'Choose a future '+label+'.');
   return new Date(timestamp).toISOString();
 }
+function pendingFarmerOrder(request,user){
+  const order=get('orders',request.params.id);
+  own(order.farmerId,user.id);
+  state(order.status,'pending');
+  return order;
+}
+function prepareOrderRoutes(request,user){
+  const order=pendingFarmerOrder(request,user);
+  const destination=orderDestination(order);
+  const origin={district:order.origin,state:order.originState||get('listings',order.listingId).state};
+  return roadLookup(origin,marketDestination(destination.district,destination.state));
+}
+function quoteOrder(order,roads){
+  const listing=get('listings',order.listingId);
+  const destination=orderDestination(order);
+  const origin={district:order.origin,state:order.originState||listing.state};
+  const target=marketDestination(destination.district,destination.state);
+  return rankedQuote(quote({
+    ...listing,...origin,pricePerKgPaise:order.pricePerKgPaise,availableKg:order.quantityKg,
+  },order.quantityKg,target,{deadline:order.deadline,roads}),'notRequested',roads?.reason);
+}
+route('get','/orders/:id/route-options',(r,u,_b,roads)=>quoteOrder(pendingFarmerOrder(r,u),roads),{
+  prepare:prepareOrderRoutes,
+});
 function jobView(j,showAddress=true){
   const order=get('orders',j.orderId);
   const buyerDestination=orderDestination(order);
@@ -561,12 +585,7 @@ for(const action of ['confirm','reject','cancel','complete']){
       state(o.status,action==='complete'?'delivered':'pending');
     }
     if(action==='confirm'){
-      const l=get('listings',o.listingId);
-      const destination=orderDestination(o);
-      const origin={district:o.origin,state:o.originState||l.state};
-      const target=marketDestination(destination.district,destination.state);
-      const options=quote({...l,...origin,pricePerKgPaise:o.pricePerKgPaise,availableKg:o.quantityKg},o.quantityKg,target,{deadline:o.deadline,roads});
-      const result=rankedQuote(options);
+      const result=quoteOrder(o,roads);
       const option=result.options.find(v=>v.id===(b.routeId||result.recommendedOptionId)&&v.feasible);
       check(option,'No feasible route matches this order. Check capacity and deadline.',409);
       o.routeQuote=option;
@@ -583,13 +602,8 @@ for(const action of ['confirm','reject','cancel','complete']){
     }
     return orderView(save('orders',o));
   },action==='confirm'?{prepare:(r,u,b)=>{
-    const order=get('orders',r.params.id);
-    own(order.farmerId,u.id);
-    state(order.status,'pending');
     if(b.routeId!==undefined)check(['direct','hub'].includes(b.routeId),'Choose a valid route.');
-    const destination=orderDestination(order);
-    const origin={district:order.origin,state:order.originState||get('listings',order.listingId).state};
-    return roadLookup(origin,marketDestination(destination.district,destination.state));
+    return prepareOrderRoutes(r,u);
   }}:{});
 }
 route('get','/delivery-jobs',(r,u)=>{
@@ -673,7 +687,8 @@ route('post','/samples',(_r,u,b)=>{
 },{created:true});
 route('post','/samples/:id/status',(r,u,b)=>{
   const s=get('samples',r.params.id);
-  const transitions={accepted:['requested','farmerId'],sent:['accepted','farmerId'],approved:['sent','buyerId'],rejected:['sent','buyerId']};
+  const rejection=u.id===s.farmerId?['requested','farmerId']:['sent','buyerId'];
+  const transitions={accepted:['requested','farmerId'],sent:['accepted','farmerId'],approved:['sent','buyerId'],rejected:rejection};
   check(Object.hasOwn(transitions,b.status),'Invalid sample status.');
   const [previous,owner]=transitions[b.status];own(s[owner],u.id);state(s.status,previous);
   return save('samples',{...s,status:b.status});

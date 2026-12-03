@@ -620,13 +620,13 @@ function agpPublicProfileFromUser(user) {
   };
 }
 
-function agpComputeOptimizationOptions(listing, quantityKg, destinationDistrict = 'Pune') {
+function agpComputeOptimizationOptions(listing, quantityKg, destinationDistrict = 'Pune', marketComparison = true) {
   const qty = Math.max(1, Math.round(Number(quantityKg) || 1000));
   const pricePerKgPaise = Number(listing?.pricePerKgPaise) || 2800;
 
   // Deterministic example matching docs/OPTIMIZATION_ENGINE.md for 1000kg Onion @ ₹28/kg
   const isOnionBenchmark =
-    qty === 1000 &&
+    marketComparison && qty === 1000 &&
     String(listing?.cropName || '').toLowerCase().includes('onion') &&
     pricePerKgPaise === 2800;
 
@@ -759,6 +759,7 @@ function agpComputeOptimizationOptions(listing, quantityKg, destinationDistrict 
     ];
   }
 
+  if (!marketComparison) options = options.filter(option => option.id !== 'opt-direct-local');
   options.sort((a, b) => {
     if (a.feasible !== b.feasible) return a.feasible ? -1 : 1;
     if (b.netPaise !== a.netPaise) return b.netPaise - a.netPaise;
@@ -1010,6 +1011,17 @@ export const agpDemoStore = {
     return order ? agpEnrichOrder(state, order) : null;
   },
 
+  getOrderRouteOptions(orderId) {
+    const state = agpReadDemoState();
+    const order = state.orders.find((item) => item.id === orderId);
+    if (!order || order.status !== 'pending') throw new Error('Only pending orders can be confirmed');
+    const listing = state.listings.find((item) => item.id === order.listingId);
+    if (!listing) throw new Error('Listing not found');
+    return agpComputeOptimizationOptions({
+      ...listing, availableKg: order.quantityKg, pricePerKgPaise: order.pricePerKgPaise,
+    }, order.quantityKg, order.destination?.district, false);
+  },
+
   transitionOrder(orderId, action, options = {}) {
     const state = agpReadDemoState();
     const order = state.orders.find((o) => o.id === orderId);
@@ -1018,11 +1030,10 @@ export const agpDemoStore = {
 
     if (action === 'confirm') {
       if (order.status !== 'pending') throw new Error('Only pending orders can be confirmed');
-      const optResult = agpComputeOptimizationOptions(listing, order.quantityKg, order.destination?.district);
+      const optResult = this.getOrderRouteOptions(orderId);
       const chosen =
-        optResult.options.find((o) => o.id === options.optionId && o.feasible) ||
-        optResult.options.find((o) => o.id === optResult.recommendedOptionId) ||
-        optResult.options[0];
+        optResult.options.find((o) => o.id === (options.optionId || optResult.recommendedOptionId) && o.feasible);
+      if (!chosen) throw new Error('No feasible route matches this order.');
       order.status = 'confirmed';
       order.routeType = chosen.routeType;
       order.hubId = chosen.hubId;
@@ -1059,9 +1070,14 @@ export const agpDemoStore = {
         createdAt: new Date().toISOString(),
       });
     } else if (action === 'reject' || action === 'cancel') {
-      if (!['pending', 'confirmed'].includes(order.status)) {
+      if (action === 'reject' ? order.status !== 'pending' : !['pending', 'confirmed'].includes(order.status)) {
         throw new Error('Order cannot be cancelled at this stage');
       }
+      const jobs = state.deliveryJobs.filter(job => job.orderId === orderId);
+      if (jobs.some(job => !['available', 'accepted'].includes(job.status))) {
+        throw new Error('This order has already been picked up.');
+      }
+      for (const job of jobs) job.status = 'cancelled';
       order.status = action === 'reject' ? 'rejected' : 'cancelled';
       if (listing) {
         listing.availableKg += order.quantityKg;

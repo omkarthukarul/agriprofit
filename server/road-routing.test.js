@@ -25,7 +25,7 @@ test('road estimates use only public district coordinates and preserve provenanc
   const { direct, hub, reason } = await route(corridor);
   assert.equal(reason, null);
   assert.equal(requests.length, 2);
-  assert.equal(requests[0].url, 'https://api.openrouteservice.org/v2/directions/driving-car');
+  assert.equal(requests[0].url, 'https://api.heigit.org/openrouteservice/v2/directions/driving-car');
   assert.equal(requests[0].options.headers.Authorization, 'test-key');
   assert.ok(requests[0].options.signal instanceof AbortSignal);
   const directBody = JSON.parse(requests[0].options.body);

@@ -220,9 +220,12 @@ describe('End-to-end contract demo workflow', () => {
     expect(order.status).toBe('pending');
     expect(agpDemoStore.getListingById(listing.id).availableKg).toBe(500);
 
-    // Confirm generates direct or firstMile delivery job
+    const quote = agpDemoStore.getOrderRouteOptions(order.id);
+    const direct = quote.options.find(option => option.routeType === 'direct' && option.feasible);
+    expect(direct.grossPaise).toBe(order.totalPaise);
+    expect(() => agpDemoStore.transitionOrder(order.id, 'confirm', { optionId: 'missing' })).toThrow(/no feasible route/i);
     const confirmed = agpDemoStore.transitionOrder(order.id, 'confirm', {
-      optionId: 'opt-direct-local',
+      optionId: direct.id,
     });
     expect(confirmed.status).toBe('confirmed');
     const job = confirmed.jobs[0];

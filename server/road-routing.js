@@ -1,4 +1,4 @@
-const directionsUrl = 'https://api.openrouteservice.org/v2/directions/driving-car';
+const directionsUrl = 'https://api.heigit.org/openrouteservice/v2/directions/driving-car';
 const cacheDurationMs = 30 * 60 * 1000;
 const retryAfterMs = 45 * 1000;
 const maxCacheEntries = 128;

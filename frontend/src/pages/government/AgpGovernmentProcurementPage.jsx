@@ -25,7 +25,7 @@ export function AgpGovernmentProcurementPage() {
   const [cropName, setCropName] = useState('');
   const [quantityKg, setQuantityKg] = useState('2500');
   const [district, setDistrict] = useState(user?.district || 'Nashik');
-  const [deadline, setDeadline] = useState('2026-12-20');
+  const [deadline, setDeadline] = useState('');
   const [formError, setFormError] = useState('');
   const [isSaving, setIsSaving] = useState(false);
 

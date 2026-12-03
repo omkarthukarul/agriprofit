@@ -164,10 +164,18 @@ export async function agpGetOrderById(id, { isDemoSession = false } = {}) {
   });
 }
 
+export async function agpGetOrderRouteOptions(id, { isDemoSession = false } = {}) {
+  return agpWithFallback({
+    isDemoSession,
+    liveCall: () => agpApiRequest(`/orders/${id}/route-options`),
+    mockCall: () => agpDemoStore.getOrderRouteOptions(id),
+  });
+}
+
 export async function agpTransitionOrder(id, action, { isDemoSession = false, optionId } = {}) {
   return agpWithFallback({
     isDemoSession,
-    liveCall: () => agpApiRequest(`/orders/${id}/${action}`, { method: 'POST', body: {} }),
+    liveCall: () => agpApiRequest(`/orders/${id}/${action}`, { method: 'POST', body: action === 'confirm' && optionId ? { routeId: optionId } : {} }),
     mockCall: () => agpDemoStore.transitionOrder(id, action, { optionId }),
   });
 }
